@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Writable } from 'node:stream';
 import { afterEach, describe, expect, it } from 'vitest';
 import { seedDemo } from '../../database/seeds/demo.js';
-import { migrate, openDatabase } from '../../src/config/database.js';
+import { migrate, openDatabase, transaction } from '../../src/config/database.js';
 import { createLogger } from '../../src/config/logger.js';
 import { createTask, fixture } from '../helpers/api.js';
 
@@ -84,6 +84,37 @@ describe('persistence and the HTTP boundary', () => {
       fixtureApi.close();
       rmSync(folder, { recursive: true, force: true });
     }
+  });
+
+  it('preserves the original SQLite error after SQLite rolls back the transaction', () => {
+    api = fixture();
+    api.db.exec('CREATE TABLE rollback_test (value TEXT UNIQUE) STRICT');
+
+    expect(() =>
+      transaction(api.db, () => {
+        api.db.prepare('INSERT INTO rollback_test VALUES (?)').run('duplicate');
+        api.db.prepare('INSERT OR ROLLBACK INTO rollback_test VALUES (?)').run('duplicate');
+      }),
+    ).toThrow(/UNIQUE constraint failed: rollback_test\.value/);
+
+    expect(api.db.isTransaction).toBe(false);
+    expect(api.db.prepare('SELECT value FROM rollback_test').all()).toEqual([]);
+  });
+
+  it('rejects ill-formed Unicode before creating or editing a record', async () => {
+    api = fixture();
+    const illFormed = `Invalid ${String.fromCharCode(0xd800)}`;
+    const project = await api.http.post('/projects').send({ name: illFormed }).expect(400);
+    expect(project.body.error.details).toMatchObject([{ location: 'body', path: 'name' }]);
+    expect(api.db.prepare('SELECT COUNT(*) AS n FROM projects').get().n).toBe(0);
+
+    const task = await createTask(api.http, { description: 'Review 𐐀' });
+    const edit = await api.http
+      .patch(`/tasks/${task.id}`)
+      .send({ description: illFormed })
+      .expect(400);
+    expect(edit.body.error.details).toMatchObject([{ location: 'body', path: 'description' }]);
+    expect((await api.http.get(`/tasks/${task.id}`).expect(200)).body.data).toEqual(task);
   });
 
   it('shows database readiness and returns a sanitized 503 or 500 if the database becomes unavailable', async () => {

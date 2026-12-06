@@ -3,12 +3,16 @@ import { z } from 'zod';
 export const id = z.uuid().transform((value) => value.toLowerCase());
 export const idParams = z.strictObject({ id });
 
-export const requiredText = (max) => z.string().trim().min(1).max(max).refine(noNullCharacter);
-export const description = z.string().trim().max(2000).refine(noNullCharacter);
+const text = z
+  .string()
+  .trim()
+  .refine(
+    (value) => value.isWellFormed() && !value.includes('\0'),
+    'Use valid Unicode text without null characters.',
+  );
 
-function noNullCharacter(value) {
-  return !value.includes('\0');
-}
+export const requiredText = (max) => text.min(1).max(max);
+export const description = text.max(2000);
 
 const timestamp = z.iso
   .datetime({ offset: true })

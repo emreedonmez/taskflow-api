@@ -3,7 +3,8 @@ info:
   title: TaskFlow API
   version: 1.0.0
   description: Task, project and employee management for a software team. The API is intended for
-    local or trusted development environments.
+    local or trusted development environments. Free-text fields require well-formed Unicode
+    without null characters.
 servers:
   - url: /
     description: This TaskFlow server
@@ -402,8 +403,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/TooLarge'
         '415':
@@ -843,8 +842,6 @@ paths:
                   updatedAt: 2026-12-06T12:00:00.000Z
         '400':
           $ref: '#/components/responses/BadRequest'
-        '409':
-          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/TooLarge'
         '415':
@@ -965,8 +962,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/TooLarge'
         '415':
@@ -1016,8 +1011,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
         '413':
           $ref: '#/components/responses/TooLarge'
         '415':
