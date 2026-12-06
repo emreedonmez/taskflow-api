@@ -50,6 +50,12 @@ Uygulama, otomatik test, gerçek HTTP çalıştırması ve teslim kanıtları a�
 
 [Geliştirme planı](development-plan.md), [mimari](architecture.md), [veri modeli ve ER diyagramı](data-model.md), [API tasarımı](api-design.md), [güvenlik](security.md) ve [test raporu](test-report.md).
 
+## Son teslim denetimi
+
+6 Aralık 2026'da temiz Windows klonunda kurulum, migration, seed, HTTP çalıştırması ve 44 otomatik test doğrulandı. OpenAPI'deki 36 işlemin örnek yanıtları gerçek isteklere karşı kontrol edildi. Postman CLI 40 istekte 171 doğrulamayı geçti. [Chrome Swagger görüntüsü](images/swagger-ui-chrome.png), tek sayfalık A4 PDF ve altı Postman görüntüsü değerlendirici bağlantılarından erişilebilir. [Test raporu](test-report.md) kapsamı ve gözlenen sonuçları gösterir.
+
+Açık GitHub depo URL'si ve Google Form teslimi kullanıcı işlemi bekler. Docker ve uzak GitHub Actions çalıştırmaları için doğrulama sonucu bulunmuyor.
+
 ## Portföy kapsamı
 
 Çalışan/proje CRUD, atama, aktivite geçmişi, iş yükü ve proje raporları [ilişki](../tests/integration/relationships.test.js) ve [rapor](../tests/integration/reports.test.js) testleriyle eşleştirilmiştir. Kalıcı SQLite, demo seed, standart HTTP hataları ve dosya kilidi davranışı [kalıcılık ve HTTP testlerinde](../tests/integration/reliability.test.js) sınanır. Docker ve GitHub Actions durumları [test raporunda](test-report.md) ayrı gösterilir.

@@ -4,7 +4,7 @@
 
 **Son teslim** 14 Aralık 2026, 23.59, Europe/Istanbul
 
-## Önce yerel dosyaları gözden geçirin
+## Yerelde doğrulananlar
 
 - [x] Beş zorunlu görev işlemi, Express yönlendirmesi ve istek günlüğü.
 - [x] İngilizce ve Türkçe README, kaynak kodu, `package.json` ve `package-lock.json`.
@@ -13,6 +13,8 @@
 - [x] Postman koleksiyonu, yerel ortamı ve gerçek CLI çalıştırması.
 - [x] Beş zorunlu Postman Desktop görseli ve silme sonrası 404 için ek görsel.
 - [x] İki README'de değerlendirme bağlantıları, GitHub indirme ve klonlama adımları ve gerçek Chrome Swagger UI görüntüsü.
+- [x] Temiz klonda `npm ci`, veritabanı kurulumu ve sunucu açılışı. 44 otomatik test ile 171 Postman doğrulaması geçti.
+- [x] README bağlantıları, Git'in takip ettiği dosyalar ve yerel GitHub Actions yapılandırması denetlendi.
 
 ## GitHub ve form
 
@@ -23,4 +25,4 @@
 5. GitHub **Actions** sekmesinde Windows ve Linux işlerini inceleyin. Bağlantıyı oturum kapalı bir tarayıcıda açıp README, PDF ve beş zorunlu Postman kanıtının erişilebilirliğini kontrol edin.
 6. Kurumun paylaştığı Google Form'a tek bir açık GitHub depo URL'si gönderin. Formun teslim onayını saklayın.
 
-Uzak depo yayını ve form gönderimi Emre tarafından tamamlanır. Yerel teknik sonuçlar [test raporundadır](test-report.md).
+Uzak depo, çalışmış CI kaydı ve Google Form onayı henüz yok. Docker çalışma zamanı bu makinede bulunmadığı için isteğe bağlı konteyner doğrulaması yapılamadı. Ölçülen sonuçlar [test raporundadır](test-report.md).

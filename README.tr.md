@@ -6,7 +6,7 @@ Beş görev işlemi, Express yönlendirmesi, istek günlüğü, dokümantasyon v
 
 ## Değerlendirme bağlantıları
 
-[Proje tanıtımı (PDF)](docs/Backend-Gelistirme-Proje-Envanteri.pdf) · [Türkçe README](README.tr.md) · [Postman ekran görüntüleri](docs/screenshots/README.md)
+[Backend Geliştirme Proje Envanteri (PDF)](docs/Backend-Gelistirme-Proje-Envanteri.pdf) · [Türkçe README](README.tr.md) · [Postman ekran görüntüleri](docs/screenshots/README.md)
 
 [OpenAPI dokümantasyonu](docs/openapi.yaml) · [Test ve doğrulama raporu](docs/test-report.md) · [Gereksinim izlenebilirliği](docs/requirements-traceability.md)
 
