@@ -1,6 +1,7 @@
 import { readPage } from './page.js';
 
-const from = 'tasks AS t LEFT JOIN employees AS e ON e.id = t.assignee_id';
+const from = 'tasks AS t';
+const joins = 'LEFT JOIN employees AS e ON e.id = t.assignee_id';
 const columns = `t.id, t.title, t.description, t.status, t.priority, t.project_id AS projectId,
   t.assignee_id AS assigneeId, t.due_date AS dueDate, t.completed_at AS completedAt,
   t.created_at AS createdAt, t.updated_at AS updatedAt,
@@ -78,7 +79,7 @@ function writableValues(task) {
 export function taskRepository(db) {
   return {
     get(id) {
-      const row = db.prepare(`SELECT ${columns} FROM ${from} WHERE t.id = ?`).get(id);
+      const row = db.prepare(`SELECT ${columns} FROM ${from} ${joins} WHERE t.id = ?`).get(id);
       return row && presentTask(row);
     },
     list(query, now) {
@@ -88,6 +89,7 @@ export function taskRepository(db) {
       const { rows, meta } = readPage(db, {
         select: columns,
         from,
+        joins,
         ...whereTasks(query, now),
         orderBy: `${column} ${direction} NULLS LAST, t.id ASC`,
         page,

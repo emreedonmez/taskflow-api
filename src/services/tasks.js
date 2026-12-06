@@ -91,8 +91,13 @@ export function taskService({ db, tasks, employees, projects, clock }) {
   return {
     get,
     list: (query) => tasks.list(query, clock().toISOString()),
-    byAssignee: (name, query) =>
-      tasks.list({ ...query, assigneeId: byName(name).id }, clock().toISOString()),
+    byAssignee(name, query) {
+      return transaction(
+        db,
+        () => tasks.list({ ...query, assigneeId: byName(name).id }, clock().toISOString()),
+        { readOnly: true },
+      );
+    },
     create: (input) => write(null, input, true),
     replace: (id, input) => write(id, input, true),
     update: (id, input) => write(id, input, false),
@@ -100,8 +105,14 @@ export function taskService({ db, tasks, employees, projects, clock }) {
       requireResource(tasks.remove(id), 'Task');
     },
     history(id, query) {
-      get(id);
-      return tasks.history(id, query);
+      return transaction(
+        db,
+        () => {
+          get(id);
+          return tasks.history(id, query);
+        },
+        { readOnly: true },
+      );
     },
   };
 }

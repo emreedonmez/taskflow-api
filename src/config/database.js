@@ -23,8 +23,8 @@ export function openDatabase(path) {
   }
 }
 
-export function transaction(db, operation) {
-  db.exec('BEGIN IMMEDIATE');
+export function transaction(db, operation, { readOnly = false } = {}) {
+  db.exec(readOnly ? 'BEGIN' : 'BEGIN IMMEDIATE');
   try {
     const result = operation();
     db.exec('COMMIT');

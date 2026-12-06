@@ -22,3 +22,27 @@ export async function createTask(http, values = {}) {
     .expect(201);
   return result.body.data;
 }
+
+export const employeeInput = {
+  firstName: 'Musa',
+  lastName: 'Kaya',
+  email: 'musa.kaya@example.com',
+  department: 'Platform',
+  jobTitle: 'Developer',
+};
+
+export async function createEmployee(http, values = {}) {
+  const result = await http
+    .post('/employees')
+    .send({ ...employeeInput, ...values })
+    .expect(201);
+  return result.body.data;
+}
+
+export async function createProject(http, values = {}) {
+  const result = await http
+    .post('/projects')
+    .send({ name: 'API Platform', ...values })
+    .expect(201);
+  return result.body.data;
+}
