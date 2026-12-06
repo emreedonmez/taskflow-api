@@ -1,0 +1,16 @@
+.git
+.github
+.env
+.env.*
+coverage
+data
+node_modules
+tmp
+tests
+postman
+**/*.log
+**/*.sqlite*
+**/*.db
+**/*.db-*
+docs/screenshots
+docs/*.pdf
