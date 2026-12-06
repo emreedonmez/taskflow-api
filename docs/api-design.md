@@ -2,13 +2,13 @@
 
 Kök URL yerel çalıştırmada `http://127.0.0.1:3000` olur. Kaynak kimlikleri UUID'dir. Beş zorunlu görev yolu ödevdeki adlarla sunulur.
 
-| Yöntem | Yol | Başarı |
-| --- | --- | --- |
-| POST | `/tasks` | 201 ve `Location` |
-| GET | `/tasks` | 200 ve sayfalı liste |
-| GET | `/tasks/:id` | 200 |
-| PUT | `/tasks/:id` | 200 |
-| DELETE | `/tasks/:id` | 204 |
+| Yöntem | Yol          | Başarı               |
+| ------ | ------------ | -------------------- |
+| POST   | `/tasks`     | 201 ve `Location`    |
+| GET    | `/tasks`     | 200 ve sayfalı liste |
+| GET    | `/tasks/:id` | 200                  |
+| PUT    | `/tasks/:id` | 200                  |
+| DELETE | `/tasks/:id` | 204                  |
 
 Tek kaynak `{ success, data }`, listeler `{ success, data, meta }` kullanır. Hatalar `{ success, error: { code, message, details }, requestId }` döndürür. Her yanıt `X-Request-Id` içerir. Liste metası `page`, `limit`, `total` ve `totalPages` alanlarından oluşur. Boş listede `totalPages` sıfırdır.
 

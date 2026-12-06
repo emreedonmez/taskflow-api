@@ -1,0 +1,39 @@
+import express from 'express';
+import helmet from 'helmet';
+import { createLogger } from './config/logger.js';
+import { sendData } from './controllers/resources.js';
+import { handleErrors, unknownRoute } from './middlewares/errors.js';
+import { requestLog } from './middlewares/request-log.js';
+import { validate } from './middlewares/validate.js';
+import { employeeRepository } from './repositories/employees.js';
+import { projectRepository } from './repositories/projects.js';
+import { taskRepository } from './repositories/tasks.js';
+import { taskRoutes } from './routes/tasks.js';
+import { taskService } from './services/tasks.js';
+import { ApiError } from './utils/api-error.js';
+
+export function createApp({ db, logger = createLogger(), clock = () => new Date() }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('query parser', 'simple');
+  app.use(requestLog(logger));
+  app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }));
+
+  const employees = employeeRepository(db);
+  const projects = projectRepository(db);
+  const tasks = taskRepository(db);
+  app.use('/tasks', taskRoutes(taskService({ db, tasks, employees, projects, clock })));
+
+  app.get('/health', validate(), (_req, res) => {
+    try {
+      db.prepare('SELECT 1 FROM tasks LIMIT 1').get();
+    } catch {
+      throw new ApiError(503, 'DATABASE_UNAVAILABLE', 'The database is unavailable.');
+    }
+    sendData(res, { status: 'ok', database: 'available' });
+  });
+
+  app.use(unknownRoute);
+  app.use(handleErrors(logger));
+  return app;
+}
