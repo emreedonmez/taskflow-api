@@ -1,6 +1,6 @@
 # Güvenlik ve çalışma sınırları
 
-TaskFlow yerel kullanım ve güvenilen geliştirme ağları için tasarlandı. Kimlik doğrulama ve yetkilendirme kapsam dışındadır. API'yi güvenilmeyen bir ağa açmadan önce kullanıcı kimliği, yetki kontrolü ve güvenli ağ yapılandırması eklenmelidir. Kaynak kodun GitHub'da açık görünmesi için çalışan API'yi internete açmak gerekmez.
+TaskFlow yerel kullanım ve güvenilen geliştirme ağları için tasarlandı. Kimlik doğrulama ve yetkilendirme kapsam dışındadır. API'yi güvenilmeyen bir ağa açmadan önce kullanıcı kimliği, yetki kontrolü ve güvenli ağ yapılandırması eklenmelidir. GitHub teslimi yalnızca kaynak kod deposunun erişilebilir olmasını gerektirir.
 
 | Denetim         | Uygulama                                                                                                                                                                                                  |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -14,4 +14,4 @@ TaskFlow yerel kullanım ve güvenilen geliştirme ağları için tasarlandı. K
 
 Swagger aynı origin'i kullandığı için uygulama bir CORS izin listesi açmaz. Yerel kapsamda uygulama seviyesinde hız sınırı uygulanmaz. SQLite WAL ve sınırlı bekleme süresi tek süreçli kullanım için seçildi. Canlı SQLite dosyasını ve yan dosyalarını yedeklemek için SQLite uyumlu bir yedekleme yöntemi kullanın veya önce uygulamayı kapatın.
 
-Bağımlılık incelemesini `npm audit --audit-level=low` ile tekrarlayın. `npm run check` tüm proje kontrollerini çalıştırır. [Test raporu](test-report.md) yürütülen kontrolleri ve doğrulama durumunu gösterir.
+Swagger UI paketinin kurulum analitiği `package.json` üzerinden kapalıdır. Postman CLI, sabitlenmiş sürümle yalnızca isteğe bağlı olarak `npm run test:postman` üzerinden çağrılır. Bağımlılık incelemesini `npm audit --audit-level=low` ile tekrarlayın. `npm run check` proje kontrollerini çalıştırır. [Test raporu](test-report.md) yürütülen kontrolleri ve doğrulama durumunu gösterir.

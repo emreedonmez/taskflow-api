@@ -20,6 +20,14 @@ Görev yazma alanları `title`, `description`, `status`, `priority`, `projectId`
 
 Bir çalışan kaydı oluşturup `assigneeId` ile atama yapın. Alternatif `assignee` alanı, çalışan adının veya ad-soyadının harf duyarsız tam eşleşmesini arar. Birden çok eşleşme 409, eşleşme bulunamaması 404 döndürür. `assigneeId: null` atamayı kaldırır. `projectId: null` görevi projeden ayırır. Görev yanıtında çalışan UUID'si ve varsa `assignee` nesnesindeki ad ile soyad bulunur.
 
+## Çalışan ve proje yaşam döngüsü
+
+Çalışanda `firstName`, `lastName`, `email`, `department`, `jobTitle` ve `isActive` düzenlenebilir. POST ve PUT için ilk beş alan zorunludur. `isActive` atlanırsa POST ve PUT'ta `true` kullanılır. Çalışanı kısmi güncellemeyle pasife almak mevcut görev atamalarını korur. Bu görevler görüntülenip düzenlenebilir ve çalışandan alınabilir. Pasif bir çalışana yeni bir atama yapılırsa 409 döner.
+
+Projede `name`, `description`, `status`, `startDate` ve `dueDate` düzenlenebilir. POST ve PUT'ta `name` zorunludur. Varsayılan durum `planned`, açıklama boş, tarihler `null` değerindedir. Tek tarih olarak gönderilen başlangıç UTC gün başıdır. İki tarih de verilmişse bitiş, başlangıca eşit veya ondan sonra olmalıdır. Arşivlenen projede mevcut görevler kalır ve düzenlenebilir. Arşivlenen projeye görev bağlamaya çalışmak 409 döndürür.
+
+Çalışan veya proje silinmeden önce ilişkili görevleri yeniden atayın, bağlantıyı kaldırın ya da görevleri silin. İş yükü ve proje raporları, sıfır görevli kaynakları, pasif çalışanları ve arşivlenen projeleri de listeler.
+
 ## Filtreler ve sıralama
 
 ```text
