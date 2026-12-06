@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:postman": "npm exec --yes --package=postman-cli@1.97.2 -- postman collection run postman/TaskFlow.postman_collection.json -e postman/TaskFlow.local.postman_environment.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

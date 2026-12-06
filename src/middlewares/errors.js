@@ -23,7 +23,7 @@ export function handleErrors(logger) {
         failure = new ApiError(...bodyErrors[error.type]);
       } else if (error instanceof URIError) {
         failure = new ApiError(400, 'INVALID_PATH', 'The URL contains an invalid path encoding.');
-      } else if (error.errcode === 5 || error.errcode === 6) {
+      } else if ([5, 6].includes(error.errcode & 0xff)) {
         failure = new ApiError(
           503,
           'DATABASE_BUSY',

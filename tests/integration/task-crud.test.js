@@ -102,7 +102,7 @@ describe('mandatory task CRUD', () => {
     [{ title: '   ' }, 'title'],
     [{ title: 'API', status: 'doing' }, 'status'],
     [{ title: 'API', priority: 'critical' }, 'priority'],
-    [{ title: 'API', completedAt: fixedNow }, ''],
+    [{ title: 'API', completedAt: fixedNow }, 'completedAt'],
     [{ title: 'API', dueDate: '2026-02-30' }, 'dueDate'],
     [{ title: 'API', assigneeId: 'a name' }, 'assigneeId'],
   ])('rejects invalid creation input %j without persisting a task', async (input, path) => {

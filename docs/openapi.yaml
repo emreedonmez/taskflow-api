@@ -1,0 +1,2725 @@
+openapi: 3.1.0
+info:
+  title: TaskFlow API
+  version: 1.0.0
+  description: Task, project and employee management for a software team. The API is intended for
+    local or trusted development environments.
+servers:
+  - url: /
+    description: This TaskFlow server
+tags:
+  - name: Tasks
+  - name: Employees
+  - name: Projects
+  - name: Reports
+  - name: Health
+  - name: Documentation
+paths:
+  /tasks:
+    post:
+      tags:
+        - Tasks
+      operationId: createTask
+      summary: Create a task
+      description: The title is the only required field. A project and assignee are optional.
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskWrite'
+            example:
+              title: Implement onboarding endpoint
+              description: Return a consistent customer response.
+              priority: high
+      responses:
+        '201':
+          description: Resource created.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+            Location:
+              description: Relative URL of the new resource.
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+              example:
+                success: true
+                data:
+                  id: 20aef8cb-f8e3-4d8d-90bd-8126b6d72a31
+                  title: Implement onboarding endpoint
+                  description: Return a consistent customer response.
+                  priority: high
+                  status: pending
+                  projectId: null
+                  assigneeId: null
+                  assignee: null
+                  dueDate: null
+                  completedAt: null
+                  createdAt: 2026-12-06T12:00:00.000Z
+                  updatedAt: 2026-12-06T12:00:00.000Z
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    get:
+      tags:
+        - Tasks
+      operationId: listTasks
+      summary: List tasks
+      description: Filters combine with AND. Unknown and repeated query parameters are rejected.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/Priority'
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/AssigneeId'
+        - $ref: '#/components/parameters/Keyword'
+        - $ref: '#/components/parameters/DueBefore'
+        - $ref: '#/components/parameters/DueAfter'
+        - $ref: '#/components/parameters/Overdue'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /tasks/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Tasks
+      operationId: getTask
+      summary: Get task details
+      responses:
+        '200':
+          description: Resource details.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+              example:
+                success: true
+                data:
+                  id: 20aef8cb-f8e3-4d8d-90bd-8126b6d72a31
+                  title: Implement onboarding endpoint
+                  description: Return a consistent customer response.
+                  priority: high
+                  status: pending
+                  projectId: null
+                  assigneeId: null
+                  assignee: null
+                  dueDate: null
+                  completedAt: null
+                  createdAt: 2026-12-06T12:00:00.000Z
+                  updatedAt: 2026-12-06T12:00:00.000Z
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Tasks
+      operationId: replaceTask
+      summary: Replace task information
+      description: Replaces all writable fields. Omitted fields use creation defaults or null when
+        optional and nullable.
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskWrite'
+            example:
+              title: Implement onboarding validation
+              description: Validate the input before saving.
+              status: in_progress
+              priority: urgent
+              projectId: 95f00ac9-7092-43d2-97da-f36a3d11e3ce
+              assigneeId: 8d7cd52c-89ef-4537-acd5-dce01190ae24
+      responses:
+        '200':
+          description: Updated resource.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    patch:
+      tags:
+        - Tasks
+      operationId: patchTask
+      summary: Update selected task fields
+      description: Only fields in the body are updated. Include at least one editable field.
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskPatch'
+            example:
+              description: Include empty and malformed inputs in the test plan.
+      responses:
+        '200':
+          description: Updated resource.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Tasks
+      operationId: deleteTask
+      summary: Delete a task
+      description: Deleting a task also deletes its activity history.
+      responses:
+        '204':
+          $ref: '#/components/responses/Deleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /tasks/search:
+    get:
+      tags:
+        - Tasks
+      operationId: searchTasks
+      summary: Search task titles and descriptions
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/Priority'
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/AssigneeId'
+        - $ref: '#/components/parameters/SearchKeyword'
+        - $ref: '#/components/parameters/DueBefore'
+        - $ref: '#/components/parameters/DueAfter'
+        - $ref: '#/components/parameters/Overdue'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /tasks/assignee/{name}:
+    get:
+      tags:
+        - Tasks
+      operationId: tasksForAssigneeName
+      summary: List tasks for an employee name
+      description: Supports exact first or full name. Use the employee task endpoint when names collide.
+      parameters:
+        - $ref: '#/components/parameters/AssigneeName'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/Priority'
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/Keyword'
+        - $ref: '#/components/parameters/DueBefore'
+        - $ref: '#/components/parameters/DueAfter'
+        - $ref: '#/components/parameters/Overdue'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /tasks/{id}/status:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+        - Tasks
+      operationId: changeTaskStatus
+      summary: Set task status
+      description:
+        Any transition is allowed. Completing sets the completion timestamp, reopening clears
+        it, and repeating the same status preserves it.
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusPatch'
+            example:
+              status: completed
+      responses:
+        '200':
+          description: Updated resource.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /tasks/{id}/assignee:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+        - Tasks
+      operationId: changeTaskAssignee
+      summary: Assign or unassign a task
+      description: Supply an employee UUID or a name. A null assigneeId clears the assignment.
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssigneePatch'
+            example:
+              assigneeId: null
+      responses:
+        '200':
+          description: Updated resource.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /tasks/{id}/history:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Tasks
+      operationId: listTaskHistory
+      summary: List task activity
+      description: Sorted by creation time ascending, then activity UUID ascending.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/ActivityPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /employees:
+    post:
+      tags:
+        - Employees
+      operationId: createEmployee
+      summary: Create an employee
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeWrite'
+            example:
+              firstName: Musa
+              lastName: Kaya
+              email: musa.kaya@example.com
+              department: Platform
+              jobTitle: Backend Developer
+      responses:
+        '201':
+          description: Resource created.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+            Location:
+              description: Relative URL of the new resource.
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Employee'
+              example:
+                success: true
+                data:
+                  id: 8d7cd52c-89ef-4537-acd5-dce01190ae24
+                  firstName: Musa
+                  lastName: Kaya
+                  email: musa.kaya@example.com
+                  department: Platform
+                  jobTitle: Backend Developer
+                  isActive: true
+                  createdAt: 2026-12-06T12:00:00.000Z
+                  updatedAt: 2026-12-06T12:00:00.000Z
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    get:
+      tags:
+        - Employees
+      operationId: listEmployees
+      summary: List employees
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/EmployeePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /employees/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Employees
+      operationId: getEmployee
+      summary: Get employee details
+      responses:
+        '200':
+          description: Resource details.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Employee'
+              example:
+                success: true
+                data:
+                  id: 8d7cd52c-89ef-4537-acd5-dce01190ae24
+                  firstName: Musa
+                  lastName: Kaya
+                  email: musa.kaya@example.com
+                  department: Platform
+                  jobTitle: Backend Developer
+                  isActive: true
+                  createdAt: 2026-12-06T12:00:00.000Z
+                  updatedAt: 2026-12-06T12:00:00.000Z
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Employees
+      operationId: replaceEmployee
+      summary: Replace employee information
+      description: Replaces all writable fields. Omitted fields use creation defaults or null when
+        optional and nullable.
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeWrite'
+            example:
+              firstName: Musa
+              lastName: Kaya
+              email: musa.kaya@example.com
+              department: Product
+              jobTitle: Backend Developer
+              isActive: true
+      responses:
+        '200':
+          description: Updated resource.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Employee'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    patch:
+      tags:
+        - Employees
+      operationId: patchEmployee
+      summary: Update selected employee fields
+      description: Only fields in the body are updated. Include at least one editable field.
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeePatch'
+            example:
+              isActive: false
+      responses:
+        '200':
+          description: Updated resource.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Employee'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Employees
+      operationId: deleteEmployee
+      summary: Delete an employee
+      description: Returns 409 while the resource has associated tasks.
+      responses:
+        '204':
+          $ref: '#/components/responses/Deleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /employees/{id}/tasks:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Employees
+      operationId: listEmployeeTasks
+      summary: List tasks assigned to an employee
+      description: Assigned tasks remain visible after deactivation.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/Priority'
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/Keyword'
+        - $ref: '#/components/parameters/DueBefore'
+        - $ref: '#/components/parameters/DueAfter'
+        - $ref: '#/components/parameters/Overdue'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /projects:
+    post:
+      tags:
+        - Projects
+      operationId: createProject
+      summary: Create a project
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectWrite'
+            example:
+              name: Customer portal
+              status: active
+              startDate: 2026-12-01
+              dueDate: 2026-12-14
+      responses:
+        '201':
+          description: Resource created.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+            Location:
+              description: Relative URL of the new resource.
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Project'
+              example:
+                success: true
+                data:
+                  id: 95f00ac9-7092-43d2-97da-f36a3d11e3ce
+                  name: Customer portal
+                  status: active
+                  description: ''
+                  startDate: 2026-12-01T00:00:00.000Z
+                  dueDate: 2026-12-14T23:59:59.999Z
+                  createdAt: 2026-12-06T12:00:00.000Z
+                  updatedAt: 2026-12-06T12:00:00.000Z
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    get:
+      tags:
+        - Projects
+      operationId: listProjects
+      summary: List projects
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProjectPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /projects/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Projects
+      operationId: getProject
+      summary: Get project details
+      responses:
+        '200':
+          description: Resource details.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Project'
+              example:
+                success: true
+                data:
+                  id: 95f00ac9-7092-43d2-97da-f36a3d11e3ce
+                  name: Customer portal
+                  status: active
+                  description: ''
+                  startDate: 2026-12-01T00:00:00.000Z
+                  dueDate: 2026-12-14T23:59:59.999Z
+                  createdAt: 2026-12-06T12:00:00.000Z
+                  updatedAt: 2026-12-06T12:00:00.000Z
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      tags:
+        - Projects
+      operationId: replaceProject
+      summary: Replace project information
+      description: Replaces all writable fields. Omitted fields use creation defaults or null when
+        optional and nullable.
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectWrite'
+            example:
+              name: Customer portal
+              status: active
+              startDate: 2026-12-01
+              dueDate: 2026-12-14
+              description: Refresh the customer onboarding workflow.
+      responses:
+        '200':
+          description: Updated resource.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    patch:
+      tags:
+        - Projects
+      operationId: patchProject
+      summary: Update selected project fields
+      description: Only fields in the body are updated. Include at least one editable field.
+      requestBody:
+        required: true
+        description: Uncompressed JSON body, up to 32 KiB. A vendor JSON media type is also accepted.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectPatch'
+            example:
+              status: archived
+      responses:
+        '200':
+          description: Updated resource.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/TooLarge'
+        '415':
+          $ref: '#/components/responses/MediaType'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      tags:
+        - Projects
+      operationId: deleteProject
+      summary: Delete a project
+      description: Returns 409 while the resource has associated tasks.
+      responses:
+        '204':
+          $ref: '#/components/responses/Deleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /projects/{id}/tasks:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Projects
+      operationId: listProjectTasks
+      summary: List a project's tasks
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+        - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/Priority'
+        - $ref: '#/components/parameters/AssigneeId'
+        - $ref: '#/components/parameters/Keyword'
+        - $ref: '#/components/parameters/DueBefore'
+        - $ref: '#/components/parameters/DueAfter'
+        - $ref: '#/components/parameters/Overdue'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /projects/{id}/summary:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Projects
+      operationId: getProjectSummary
+      summary: Get a project's progress
+      responses:
+        '200':
+          description: Project totals and completion percentage.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/ProjectSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /reports/completed:
+    get:
+      tags:
+        - Reports
+      operationId: listCompletedTasks
+      summary: List completed tasks
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /reports/pending:
+    get:
+      tags:
+        - Reports
+      operationId: listPendingTasks
+      summary: List pending tasks
+      description: Includes only tasks whose status is pending.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /reports/overdue:
+    get:
+      tags:
+        - Reports
+      operationId: listOverdueTasks
+      summary: List overdue tasks
+      description: Includes unfinished tasks with a due date strictly before the current time.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Order'
+      responses:
+        '200':
+          $ref: '#/components/responses/TaskPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /reports/workload:
+    get:
+      tags:
+        - Reports
+      operationId: listEmployeeWorkloads
+      summary: List employee workload
+      description: Includes inactive employees and employees without tasks.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/WorkloadPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /reports/projects:
+    get:
+      tags:
+        - Reports
+      operationId: listProjectReports
+      summary: List project progress
+      description: Includes archived projects and projects without tasks.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          $ref: '#/components/responses/ProjectSummaryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /reports/summary:
+    get:
+      tags:
+        - Reports
+      operationId: getSystemSummary
+      summary: Get the system summary
+      responses:
+        '200':
+          description: Counts and completion percentage from persisted records.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/SystemSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /health:
+    get:
+      tags:
+        - Health
+      operationId: checkHealth
+      summary: Check API and SQLite readiness
+      responses:
+        '200':
+          description: The migrated SQLite database is available.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - success
+                  - data
+                properties:
+                  success:
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Health'
+              example:
+                success: true
+                data:
+                  status: ok
+                  database: available
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /openapi.json:
+    get:
+      tags:
+        - Documentation
+      operationId: getOpenApi
+      summary: Get the OpenAPI document
+      responses:
+        '200':
+          description: OpenAPI 3.1 contract.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenApiDocument'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api-docs:
+    get:
+      tags:
+        - Documentation
+      operationId: getSwaggerUi
+      summary: Open Swagger UI
+      responses:
+        '200':
+          description: Interactive, locally served Swagger UI.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            text/html:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api-docs/assets/{asset}:
+    get:
+      tags:
+        - Documentation
+      operationId: getSwaggerAsset
+      summary: Load a Swagger UI asset
+      parameters:
+        - $ref: '#/components/parameters/Asset'
+      responses:
+        '200':
+          description: Local UI stylesheet or JavaScript.
+          headers:
+            X-Request-Id:
+              description: Server-generated correlation ID for this request.
+              schema:
+                type: string
+                format: uuid
+          content:
+            text/css:
+              schema:
+                type: string
+            text/javascript:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Internal'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: Resource UUID.
+      schema:
+        type: string
+        format: uuid
+      example: 20aef8cb-f8e3-4d8d-90bd-8126b6d72a31
+    AssigneeName:
+      name: name
+      in: path
+      required: true
+      description: Exact first or full name, ignoring case. Encode spaces in the URL.
+      schema:
+        type: string
+        minLength: 1
+        pattern: \S
+        maxLength: 161
+      example: musa
+    Asset:
+      name: asset
+      in: path
+      required: true
+      schema:
+        type: string
+        enum:
+          - swagger-ui.css
+          - swagger-ui-bundle.js
+          - init.js
+      example: init.js
+    Page:
+      name: page
+      in: query
+      description: One-based page number.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 1000000
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      description: Maximum records per page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Sort:
+      name: sort
+      in: query
+      description:
+        Priority sorts from low to urgent in ascending order. Date nulls are always last. UUID
+        breaks ties in ascending order.
+      schema:
+        type: string
+        enum:
+          - createdAt
+          - updatedAt
+          - dueDate
+          - completedAt
+          - title
+          - status
+          - priority
+        default: createdAt
+    Order:
+      name: order
+      in: query
+      description: Primary sort direction.
+      schema:
+        type: string
+        enum:
+          - asc
+          - desc
+        default: desc
+    Status:
+      name: status
+      in: query
+      description: Exact status.
+      schema:
+        $ref: '#/components/schemas/TaskStatus'
+      example: pending
+    Priority:
+      name: priority
+      in: query
+      description: Exact priority.
+      schema:
+        $ref: '#/components/schemas/TaskPriority'
+      example: high
+    ProjectId:
+      name: projectId
+      in: query
+      description: Filter by project UUID.
+      schema:
+        type: string
+        format: uuid
+      example: 95f00ac9-7092-43d2-97da-f36a3d11e3ce
+    AssigneeId:
+      name: assigneeId
+      in: query
+      description: Filter by assignee UUID.
+      schema:
+        type: string
+        format: uuid
+      example: 8d7cd52c-89ef-4537-acd5-dce01190ae24
+    Keyword:
+      name: keyword
+      in: query
+      description: Literal, case-insensitive text in title or description.
+      schema:
+        type: string
+        minLength: 1
+        pattern: \S
+        maxLength: 160
+      example: backend
+    SearchKeyword:
+      name: keyword
+      in: query
+      description: Literal, case-insensitive text in title or description.
+      schema:
+        type: string
+        minLength: 1
+        pattern: \S
+        maxLength: 160
+      example: backend
+      required: true
+    DueBefore:
+      name: dueBefore
+      in: query
+      description: Inclusive upper bound. A calendar date uses the end of its UTC day.
+      schema:
+        $ref: '#/components/schemas/CalendarDate'
+      example: 2026-12-06
+    DueAfter:
+      name: dueAfter
+      in: query
+      description: Inclusive lower bound. A calendar date uses the start of its UTC day.
+      schema:
+        $ref: '#/components/schemas/CalendarDate'
+      example: 2026-12-01
+    Overdue:
+      name: overdue
+      in: query
+      description:
+        True selects incomplete tasks with a due date strictly before now. False selects all
+        other tasks.
+      schema:
+        type: boolean
+      example: true
+  schemas:
+    TaskStatus:
+      type: string
+      enum:
+        - pending
+        - in_progress
+        - completed
+    TaskPriority:
+      type: string
+      enum:
+        - low
+        - medium
+        - high
+        - urgent
+    ProjectStatus:
+      type: string
+      enum:
+        - planned
+        - active
+        - completed
+        - archived
+    CalendarDate:
+      description: Calendar date or timestamp with seconds, an explicit zone and up to three fractional digits.
+      anyOf:
+        - type: string
+          format: date
+        - type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$
+    TaskWrite:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 160
+        description:
+          type: string
+          maxLength: 2000
+          default: ''
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+          default: pending
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+          default: medium
+        projectId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+          description: Project UUID or null to detach.
+        assigneeId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+          description: Assign an employee by UUID or clear an assignment with null.
+        assignee:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 161
+          description: Exact first name or full name, case-insensitive. An ambiguous match returns 409.
+        dueDate:
+          anyOf:
+            - $ref: '#/components/schemas/CalendarDate'
+            - type: 'null'
+          description: A date uses the end of its UTC day.
+      not:
+        required:
+          - assigneeId
+          - assignee
+    TaskPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 160
+        description:
+          type: string
+          maxLength: 2000
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+        projectId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+          description: Project UUID or null to detach.
+        assigneeId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+          description: Assign an employee by UUID or clear an assignment with null.
+        assignee:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 161
+          description: Exact first name or full name, case-insensitive. An ambiguous match returns 409.
+        dueDate:
+          anyOf:
+            - $ref: '#/components/schemas/CalendarDate'
+            - type: 'null'
+          description: A date uses the end of its UTC day.
+      minProperties: 1
+      not:
+        required:
+          - assigneeId
+          - assignee
+    StatusPatch:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+    AssigneePatch:
+      type: object
+      additionalProperties: false
+      properties:
+        assigneeId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+          description: Assign an employee by UUID or clear an assignment with null.
+        assignee:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 161
+          description: Exact first name or full name, case-insensitive. An ambiguous match returns 409.
+      minProperties: 1
+      not:
+        required:
+          - assigneeId
+          - assignee
+    Assignee:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - firstName
+        - lastName
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+        lastName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+    Task:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - description
+        - status
+        - priority
+        - projectId
+        - assigneeId
+        - assignee
+        - dueDate
+        - completedAt
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 160
+        description:
+          type: string
+          maxLength: 2000
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        priority:
+          $ref: '#/components/schemas/TaskPriority'
+        projectId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        assigneeId:
+          anyOf:
+            - type: string
+              format: uuid
+            - type: 'null'
+        assignee:
+          anyOf:
+            - $ref: '#/components/schemas/Assignee'
+            - type: 'null'
+        dueDate:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        completedAt:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation time in UTC.
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last change time in UTC.
+    Activity:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - taskId
+        - action
+        - previousValue
+        - newValue
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        taskId:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+            - status_changed
+            - priority_changed
+            - assignee_changed
+        previousValue:
+          anyOf:
+            - type: string
+            - type: 'null'
+        newValue:
+          anyOf:
+            - type: string
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+    EmployeeWrite:
+      type: object
+      additionalProperties: false
+      required:
+        - firstName
+        - lastName
+        - email
+        - department
+        - jobTitle
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+        lastName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Trimmed and normalized to lowercase before applying uniqueness.
+        department:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 120
+        jobTitle:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 120
+        isActive:
+          type: boolean
+          default: true
+    EmployeePatch:
+      type: object
+      additionalProperties: false
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+        lastName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Trimmed and normalized to lowercase before applying uniqueness.
+        department:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 120
+        jobTitle:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 120
+        isActive:
+          type: boolean
+      minProperties: 1
+    Employee:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - firstName
+        - lastName
+        - email
+        - department
+        - jobTitle
+        - isActive
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+        lastName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          description: Trimmed and normalized to lowercase before applying uniqueness.
+        department:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 120
+        jobTitle:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 120
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation time in UTC.
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last change time in UTC.
+    ProjectWrite:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 160
+        description:
+          type: string
+          maxLength: 2000
+          default: ''
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+          default: planned
+        startDate:
+          anyOf:
+            - $ref: '#/components/schemas/CalendarDate'
+            - type: 'null'
+          description: A date uses the start of its UTC day.
+        dueDate:
+          anyOf:
+            - $ref: '#/components/schemas/CalendarDate'
+            - type: 'null'
+          description: A date uses the end of its UTC day. Must be on or after startDate when both are provided.
+    ProjectPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 160
+        description:
+          type: string
+          maxLength: 2000
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        startDate:
+          anyOf:
+            - $ref: '#/components/schemas/CalendarDate'
+            - type: 'null'
+          description: A date uses the start of its UTC day.
+        dueDate:
+          anyOf:
+            - $ref: '#/components/schemas/CalendarDate'
+            - type: 'null'
+          description: A date uses the end of its UTC day. Must be on or after startDate when both are provided.
+      minProperties: 1
+    Project:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - description
+        - status
+        - startDate
+        - dueDate
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 160
+        description:
+          type: string
+          maxLength: 2000
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        startDate:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        dueDate:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation time in UTC.
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last change time in UTC.
+    SystemSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - totalTasks
+        - pending
+        - inProgress
+        - completed
+        - overdue
+        - completionRate
+        - byPriority
+        - totalProjects
+        - activeProjects
+        - activeEmployees
+      properties:
+        totalTasks:
+          type: integer
+          minimum: 0
+        pending:
+          type: integer
+          minimum: 0
+        inProgress:
+          type: integer
+          minimum: 0
+        completed:
+          type: integer
+          minimum: 0
+        overdue:
+          type: integer
+          minimum: 0
+        completionRate:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Percentage rounded to two decimals. Zero if there are no tasks.
+        byPriority:
+          type: object
+          additionalProperties: false
+          required:
+            - low
+            - medium
+            - high
+            - urgent
+          properties:
+            low:
+              type: integer
+              minimum: 0
+            medium:
+              type: integer
+              minimum: 0
+            high:
+              type: integer
+              minimum: 0
+            urgent:
+              type: integer
+              minimum: 0
+        totalProjects:
+          type: integer
+          minimum: 0
+        activeProjects:
+          type: integer
+          minimum: 0
+        activeEmployees:
+          type: integer
+          minimum: 0
+    Workload:
+      type: object
+      additionalProperties: false
+      required:
+        - employeeId
+        - firstName
+        - lastName
+        - isActive
+        - assigned
+        - pending
+        - inProgress
+        - completed
+        - overdue
+      properties:
+        employeeId:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+        lastName:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 80
+        isActive:
+          type: boolean
+        assigned:
+          type: integer
+          minimum: 0
+        pending:
+          type: integer
+          minimum: 0
+        inProgress:
+          type: integer
+          minimum: 0
+        completed:
+          type: integer
+          minimum: 0
+        overdue:
+          type: integer
+          minimum: 0
+    ProjectSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - projectId
+        - name
+        - status
+        - totalTasks
+        - pending
+        - inProgress
+        - completed
+        - overdue
+        - completionRate
+      properties:
+        projectId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          pattern: \S
+          maxLength: 160
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        totalTasks:
+          type: integer
+          minimum: 0
+        pending:
+          type: integer
+          minimum: 0
+        inProgress:
+          type: integer
+          minimum: 0
+        completed:
+          type: integer
+          minimum: 0
+        overdue:
+          type: integer
+          minimum: 0
+        completionRate:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Percentage rounded to two decimals. Zero if there are no tasks.
+    Health:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+        - database
+      properties:
+        status:
+          const: ok
+        database:
+          const: available
+    Pagination:
+      type: object
+      additionalProperties: false
+      required:
+        - page
+        - limit
+        - total
+        - totalPages
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - success
+        - error
+        - requestId
+      properties:
+        success:
+          const: false
+        error:
+          type: object
+          additionalProperties: false
+          required:
+            - code
+            - message
+            - details
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - MALFORMED_JSON
+                - INVALID_BODY
+                - INVALID_PATH
+                - ROUTE_NOT_FOUND
+                - TASK_NOT_FOUND
+                - EMPLOYEE_NOT_FOUND
+                - PROJECT_NOT_FOUND
+                - EMAIL_IN_USE
+                - EMPLOYEE_HAS_TASKS
+                - PROJECT_HAS_TASKS
+                - AMBIGUOUS_ASSIGNEE
+                - INACTIVE_ASSIGNEE
+                - ARCHIVED_PROJECT
+                - PAYLOAD_TOO_LARGE
+                - UNSUPPORTED_MEDIA_TYPE
+                - INTERNAL_ERROR
+                - DATABASE_UNAVAILABLE
+                - DATABASE_BUSY
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                  - location
+                  - path
+                  - message
+                properties:
+                  location:
+                    type: string
+                    enum:
+                      - params
+                      - query
+                      - body
+                  path:
+                    type: string
+                  message:
+                    type: string
+        requestId:
+          type: string
+          format: uuid
+    OpenApiDocument:
+      type: object
+      required:
+        - openapi
+        - info
+        - paths
+      properties:
+        openapi:
+          type: string
+          example: 3.1.0
+        info:
+          type: object
+        paths:
+          type: object
+  responses:
+    BadRequest:
+      description: Invalid fields, unsupported query parameters, path encoding, or malformed JSON.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            invalidFields:
+              value:
+                success: false
+                error:
+                  code: VALIDATION_ERROR
+                  message: The submitted request is invalid.
+                  details:
+                    - location: body
+                      path: title
+                      message: Enter a title.
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            malformedJson:
+              value:
+                success: false
+                error:
+                  code: MALFORMED_JSON
+                  message: The request body is not valid JSON.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            invalidPath:
+              value:
+                success: false
+                error:
+                  code: INVALID_PATH
+                  message: The URL contains an invalid path encoding.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+    NotFound:
+      description: Requested resource or route was not found.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            task:
+              value:
+                success: false
+                error:
+                  code: TASK_NOT_FOUND
+                  message: Task was not found.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            employee:
+              value:
+                success: false
+                error:
+                  code: EMPLOYEE_NOT_FOUND
+                  message: Employee was not found.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            project:
+              value:
+                success: false
+                error:
+                  code: PROJECT_NOT_FOUND
+                  message: Project was not found.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            route:
+              value:
+                success: false
+                error:
+                  code: ROUTE_NOT_FOUND
+                  message: The requested route was not found.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+    Conflict:
+      description: Business or relational conflict.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            ambiguous:
+              value:
+                success: false
+                error:
+                  code: AMBIGUOUS_ASSIGNEE
+                  message: Multiple employees match this name. Use assigneeId.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            inactive:
+              value:
+                success: false
+                error:
+                  code: INACTIVE_ASSIGNEE
+                  message: Inactive employees cannot receive new tasks.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            archived:
+              value:
+                success: false
+                error:
+                  code: ARCHIVED_PROJECT
+                  message: Archived projects cannot receive new tasks.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            duplicateEmail:
+              value:
+                success: false
+                error:
+                  code: EMAIL_IN_USE
+                  message: An employee already uses this email address.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            relatedTasks:
+              value:
+                success: false
+                error:
+                  code: PROJECT_HAS_TASKS
+                  message: Move or detach all tasks before deleting the project.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+    TooLarge:
+      description: JSON body exceeds 32 KiB.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            body:
+              value:
+                success: false
+                error:
+                  code: PAYLOAD_TOO_LARGE
+                  message: The JSON body must be at most 32 KiB.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+    MediaType:
+      description: Unsupported body media type, character encoding or compression.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            media:
+              value:
+                success: false
+                error:
+                  code: UNSUPPORTED_MEDIA_TYPE
+                  message: Send the body as application/json.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+    Internal:
+      description: Unexpected server error.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            internal:
+              value:
+                success: false
+                error:
+                  code: INTERNAL_ERROR
+                  message: An unexpected server error occurred.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+    Unavailable:
+      description: Database unavailable or temporarily busy.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            unavailable:
+              value:
+                success: false
+                error:
+                  code: DATABASE_UNAVAILABLE
+                  message: The database is unavailable.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+            busy:
+              value:
+                success: false
+                error:
+                  code: DATABASE_BUSY
+                  message: The database is busy. Try the request again.
+                  details: []
+                requestId: 6eda0e91-c170-4660-8733-658e695c23cd
+    Deleted:
+      description: Deleted. The response has no body.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+    TaskPage:
+      description: Paginated task records.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - success
+              - data
+              - meta
+            properties:
+              success:
+                const: true
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+              meta:
+                $ref: '#/components/schemas/Pagination'
+          example:
+            success: true
+            data:
+              - id: 20aef8cb-f8e3-4d8d-90bd-8126b6d72a31
+                title: Implement onboarding endpoint
+                description: Return a consistent customer response.
+                priority: high
+                status: pending
+                projectId: null
+                assigneeId: null
+                assignee: null
+                dueDate: null
+                completedAt: null
+                createdAt: 2026-12-06T12:00:00.000Z
+                updatedAt: 2026-12-06T12:00:00.000Z
+            meta:
+              page: 1
+              limit: 20
+              total: 1
+              totalPages: 1
+    EmployeePage:
+      description: Paginated employee records.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - success
+              - data
+              - meta
+            properties:
+              success:
+                const: true
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+              meta:
+                $ref: '#/components/schemas/Pagination'
+          example:
+            success: true
+            data:
+              - id: 8d7cd52c-89ef-4537-acd5-dce01190ae24
+                firstName: Musa
+                lastName: Kaya
+                email: musa.kaya@example.com
+                department: Platform
+                jobTitle: Backend Developer
+                isActive: true
+                createdAt: 2026-12-06T12:00:00.000Z
+                updatedAt: 2026-12-06T12:00:00.000Z
+            meta:
+              page: 1
+              limit: 20
+              total: 1
+              totalPages: 1
+    ProjectPage:
+      description: Paginated project records.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - success
+              - data
+              - meta
+            properties:
+              success:
+                const: true
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+              meta:
+                $ref: '#/components/schemas/Pagination'
+          example:
+            success: true
+            data:
+              - id: 95f00ac9-7092-43d2-97da-f36a3d11e3ce
+                name: Customer portal
+                status: active
+                description: ''
+                startDate: 2026-12-01T00:00:00.000Z
+                dueDate: 2026-12-14T23:59:59.999Z
+                createdAt: 2026-12-06T12:00:00.000Z
+                updatedAt: 2026-12-06T12:00:00.000Z
+            meta:
+              page: 1
+              limit: 20
+              total: 1
+              totalPages: 1
+    ActivityPage:
+      description: Paginated task activity records.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - success
+              - data
+              - meta
+            properties:
+              success:
+                const: true
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+              meta:
+                $ref: '#/components/schemas/Pagination'
+    WorkloadPage:
+      description: Paginated workload records.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - success
+              - data
+              - meta
+            properties:
+              success:
+                const: true
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Workload'
+              meta:
+                $ref: '#/components/schemas/Pagination'
+    ProjectSummaryPage:
+      description: Paginated projectsummary records.
+      headers:
+        X-Request-Id:
+          description: Server-generated correlation ID for this request.
+          schema:
+            type: string
+            format: uuid
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - success
+              - data
+              - meta
+            properties:
+              success:
+                const: true
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectSummary'
+              meta:
+                $ref: '#/components/schemas/Pagination'

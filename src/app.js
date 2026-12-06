@@ -9,6 +9,7 @@ import { employeeRepository } from './repositories/employees.js';
 import { projectRepository } from './repositories/projects.js';
 import { reportRepository } from './repositories/reports.js';
 import { taskRepository } from './repositories/tasks.js';
+import { addDocumentationRoutes } from './routes/docs.js';
 import { employeeRoutes } from './routes/employees.js';
 import { projectRoutes } from './routes/projects.js';
 import { reportRoutes } from './routes/reports.js';
@@ -22,6 +23,7 @@ import { ApiError } from './utils/api-error.js';
 export function createApp({ db, logger = createLogger(), clock = () => new Date() }) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('json escape', true);
   app.set('query parser', 'simple');
   app.use(requestLog(logger));
   app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }));
@@ -44,6 +46,7 @@ export function createApp({ db, logger = createLogger(), clock = () => new Date(
     sendData(res, { status: 'ok', database: 'available' });
   });
 
+  addDocumentationRoutes(app);
   app.use(unknownRoute);
   app.use(handleErrors(logger));
   return app;

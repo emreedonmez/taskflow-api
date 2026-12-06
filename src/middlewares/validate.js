@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ApiError } from '../utils/api-error.js';
 
 const emptyQuery = z.strictObject({});
-const parseJson = express.json({ limit: '32kb', inflate: false, type: () => true });
+const parseJson = express.json({ limit: '32kb', inflate: false, strict: false, type: () => true });
 
 export function jsonBody(req, res, next) {
   const mediaType = req.get('content-type')?.split(';', 1)[0].trim().toLowerCase() ?? '';
@@ -26,11 +26,13 @@ export function validate({ params, query = emptyQuery, body } = {}) {
       } else {
         for (const issue of result.error.issues) {
           if (issue.code === 'unrecognized_keys') {
-            details.push({
-              location,
-              path: issue.path.join('.'),
-              message: 'Remove unknown or read-only properties.',
-            });
+            for (const key of issue.keys) {
+              details.push({
+                location,
+                path: [...issue.path, key].join('.'),
+                message: 'Remove this unknown or read-only property.',
+              });
+            }
           } else {
             details.push({ location, path: issue.path.join('.'), message: issue.message });
           }

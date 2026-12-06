@@ -1,0 +1,1396 @@
+{
+  "info": {
+    "name": "TaskFlow API",
+    "description": "Backend internship project walkthrough. Run the numbered folders in order against a local TaskFlow server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "employeeId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Mandatory CRUD Demonstration",
+      "description": "Run in order. The creation response saves taskId in the active environment and collection.",
+      "item": [
+        {
+          "name": "01 Create task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Created task has the requested and default fields\", function () { const data = pm.response.json().data; pm.expect(data.id).to.match(/^[a-f0-9-]{36}$/i); pm.expect(data).to.include({ title: 'Implement onboarding endpoint', status: 'pending', priority: 'high', completedAt: null }); });",
+                  "pm.test(\"Location points to the task\", function () { pm.expect(pm.response.headers.get('Location')).to.equal('/tasks/' + pm.response.json().data.id); });",
+                  "if (pm.response.code === 201) {",
+                  "  const value = pm.response.json().data.id;",
+                  "  pm.collectionVariables.set('taskId', value);",
+                  "  pm.environment.set('taskId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Implement onboarding endpoint\",\n  \"description\": \"Return the customer onboarding response.\",\n  \"priority\": \"high\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02 List tasks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Page includes this run's record\", function () { const data = pm.response.json().data; pm.expect(data.some(item => item.id === pm.variables.get('taskId'))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks?sort=createdAt&order=desc&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "03 Get task by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Returns the task created by this run\", function () { const data = pm.response.json().data; pm.expect(data.id).to.equal(pm.variables.get('taskId')); });",
+                  "pm.test(\"Returns the original title\", function () { const data = pm.response.json().data; pm.expect(data.title).to.equal('Implement onboarding endpoint'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          }
+        },
+        {
+          "name": "04 Replace task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Returns the task created by this run\", function () { const data = pm.response.json().data; pm.expect(data.id).to.equal(pm.variables.get('taskId')); });",
+                  "pm.test(\"Replacement values are returned\", function () { const data = pm.response.json().data; pm.expect(data).to.include({ title: 'Implement onboarding validation', description: 'Validate the customer details before saving.', status: 'in_progress', priority: 'urgent' }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Implement onboarding validation\",\n  \"description\": \"Validate the customer details before saving.\",\n  \"status\": \"in_progress\",\n  \"priority\": \"urgent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "05 Delete task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response body is empty\", function () { pm.expect(pm.response.text()).to.equal(''); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Post-deletion Verification",
+      "item": [
+        {
+          "name": "06 Confirm deleted task returns 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Error response has the standard shape\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(false); pm.expect(result.error.message).to.be.a('string'); pm.expect(result.error.details).to.be.an('array'); pm.expect(result.requestId).to.equal(pm.response.headers.get('X-Request-Id')); });",
+                  "pm.test(\"Error code is TASK_NOT_FOUND\", function () { pm.expect(pm.response.json().error.code).to.equal('TASK_NOT_FOUND'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Employees",
+      "item": [
+        {
+          "name": "Create employee",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const unique = pm.variables.replaceIn('{{$guid}}');",
+                  "pm.collectionVariables.set('demoEmployeeName', 'Postman' + unique.slice(0, 8));",
+                  "pm.collectionVariables.set('demoEmployeeEmail', 'postman-' + unique + '@example.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Employee is active and email is normalized\", function () { const data = pm.response.json().data; pm.expect(data.isActive).to.equal(true); pm.expect(data.email).to.equal(pm.variables.get('demoEmployeeEmail')); });",
+                  "if (pm.response.code === 201) {",
+                  "  const value = pm.response.json().data.id;",
+                  "  pm.collectionVariables.set('employeeId', value);",
+                  "  pm.environment.set('employeeId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employees",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"{{demoEmployeeName}}\",\n  \"lastName\": \"Demo\",\n  \"email\": \"{{demoEmployeeEmail}}\",\n  \"department\": \"Platform\",\n  \"jobTitle\": \"Backend Developer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Employee ID matches\", function () { const data = pm.response.json().data; pm.expect(data.id).to.equal(pm.variables.get('employeeId')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "{{employeeId}}"]
+            }
+          }
+        },
+        {
+          "name": "List employees",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/employees",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees"]
+            }
+          }
+        },
+        {
+          "name": "Update employee department",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Department changed\", function () { const data = pm.response.json().data; pm.expect(data.department).to.equal('Product Engineering'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "{{employeeId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department\": \"Product Engineering\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Projects",
+      "item": [
+        {
+          "name": "Create project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Project is active\", function () { const data = pm.response.json().data; pm.expect(data.status).to.equal('active'); pm.expect(data.dueDate).to.equal('2026-12-14T23:59:59.999Z'); });",
+                  "if (pm.response.code === 201) {",
+                  "  const value = pm.response.json().data.id;",
+                  "  pm.collectionVariables.set('projectId', value);",
+                  "  pm.environment.set('projectId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman demo project\",\n  \"status\": \"active\",\n  \"startDate\": \"2026-12-01\",\n  \"dueDate\": \"2026-12-14\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Project ID matches\", function () { const data = pm.response.json().data; pm.expect(data.id).to.equal(pm.variables.get('projectId')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}"]
+            }
+          }
+        },
+        {
+          "name": "List projects",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects"]
+            }
+          }
+        },
+        {
+          "name": "Update the project description",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Description updated\", function () { const data = pm.response.json().data; pm.expect(data.description).to.equal('Postman walkthrough project'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Postman walkthrough project\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Advanced Tasks",
+      "item": [
+        {
+          "name": "Create task in a project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Project is linked\", function () { const data = pm.response.json().data; pm.expect(data.projectId).to.equal(pm.variables.get('projectId')); });",
+                  "if (pm.response.code === 201) {",
+                  "  const value = pm.response.json().data.id;",
+                  "  pm.collectionVariables.set('taskId', value);",
+                  "  pm.environment.set('taskId', value);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Backend review for {{demoEmployeeName}}\",\n  \"description\": \"Demonstrates task filters and activity.\",\n  \"projectId\": \"{{projectId}}\",\n  \"priority\": \"high\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Assign the task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Returns the structured assignee\", function () { const data = pm.response.json().data; pm.expect(data.assigneeId).to.equal(pm.variables.get('employeeId')); pm.expect(data.assignee.firstName).to.equal(pm.variables.get('demoEmployeeName')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/assignee",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", "assignee"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigneeId\": \"{{employeeId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Search titles and descriptions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Page includes this run's record\", function () { const data = pm.response.json().data; pm.expect(data.some(item => item.id === pm.variables.get('taskId'))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/search?keyword={{demoEmployeeName}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "search"],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "{{demoEmployeeName}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Combine filters and pagination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Page includes this run's record\", function () { const data = pm.response.json().data; pm.expect(data.some(item => item.id === pm.variables.get('taskId'))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks?status=pending&priority=high&projectId={{projectId}}&limit=10&page=1&sort=createdAt&order=desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                },
+                {
+                  "key": "priority",
+                  "value": "high"
+                },
+                {
+                  "key": "projectId",
+                  "value": "{{projectId}}"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "sort",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List tasks by assignee name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Page includes this run's record\", function () { const data = pm.response.json().data; pm.expect(data.some(item => item.id === pm.variables.get('taskId'))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/assignee/{{demoEmployeeName}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "assignee", "{{demoEmployeeName}}"]
+            }
+          }
+        },
+        {
+          "name": "List tasks for the project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Page includes this run's record\", function () { const data = pm.response.json().data; pm.expect(data.some(item => item.id === pm.variables.get('taskId'))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "tasks"]
+            }
+          }
+        },
+        {
+          "name": "List tasks for the employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Page includes this run's record\", function () { const data = pm.response.json().data; pm.expect(data.some(item => item.id === pm.variables.get('taskId'))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/employees/{{employeeId}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "{{employeeId}}", "tasks"]
+            }
+          }
+        },
+        {
+          "name": "Complete the task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Task has a completion timestamp\", function () { const data = pm.response.json().data; pm.expect(data.status).to.equal('completed'); pm.expect(Number.isFinite(Date.parse(data.completedAt))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", "status"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List task activity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Contains the assignment and completion events\", function () { const data = pm.response.json().data; pm.expect(data.some(item => item.action === 'assignee_changed' && item.newValue === pm.variables.get('employeeId'))).to.equal(true); pm.expect(data.some(item => item.action === 'status_changed' && item.newValue === 'completed')).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}", "history"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Reports",
+      "item": [
+        {
+          "name": "System summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Summary has counts and a completion rate\", function () { const data = pm.response.json().data; pm.expect(data).to.include.keys('pending', 'inProgress', 'completed', 'overdue', 'byPriority', 'activeEmployees'); pm.expect(data.totalTasks).to.be.at.least(1); pm.expect(data.completionRate).to.be.within(0, 100); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Completed tasks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Page includes this run's record\", function () { const data = pm.response.json().data; pm.expect(data.some(item => item.id === pm.variables.get('taskId'))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/completed",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "completed"]
+            }
+          }
+        },
+        {
+          "name": "Pending tasks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Contains pending tasks only\", function () { const data = pm.response.json().data; pm.expect(data.every(item => item.status === 'pending')).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "pending"]
+            }
+          }
+        },
+        {
+          "name": "Overdue tasks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Contains unfinished tasks with passed due dates only\", function () { const data = pm.response.json().data; pm.expect(data.every(item => item.status !== 'completed' && item.dueDate && Date.parse(item.dueDate) < Date.now())).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/overdue",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "overdue"]
+            }
+          }
+        },
+        {
+          "name": "Employee workload",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Workload rows have counts\", function () { const data = pm.response.json().data; pm.expect(data.every(item => Number.isInteger(item.assigned))).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/workload",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "workload"]
+            }
+          }
+        },
+        {
+          "name": "Project progress",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"List has pagination metadata\", function () { const result = pm.response.json(); pm.expect(result.data).to.be.an('array'); pm.expect(result.meta).to.include.keys('page', 'limit', 'total', 'totalPages'); });",
+                  "pm.test(\"Project rows have completion rates\", function () { const data = pm.response.json().data; pm.expect(data.every(item => item.completionRate >= 0 && item.completionRate <= 100)).to.equal(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/projects",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "projects"]
+            }
+          }
+        },
+        {
+          "name": "Demo project summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"Demo project has one completed task\", function () { const data = pm.response.json().data; pm.expect(data).to.include({ totalTasks: 1, completed: 1, completionRate: 100 }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}", "summary"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Health",
+      "item": [
+        {
+          "name": "Database readiness",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response has a success envelope\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(true); pm.expect(result).to.have.property('data'); });",
+                  "pm.test(\"SQLite is available\", function () { const data = pm.response.json().data; pm.expect(data).to.deep.equal({ status: 'ok', database: 'available' }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Negative Cases",
+      "item": [
+        {
+          "name": "Reject missing title",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Error response has the standard shape\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(false); pm.expect(result.error.message).to.be.a('string'); pm.expect(result.error.details).to.be.an('array'); pm.expect(result.requestId).to.equal(pm.response.headers.get('X-Request-Id')); });",
+                  "pm.test(\"Error code is VALIDATION_ERROR\", function () { pm.expect(pm.response.json().error.code).to.equal('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priority\": \"high\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reject invalid status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Error response has the standard shape\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(false); pm.expect(result.error.message).to.be.a('string'); pm.expect(result.error.details).to.be.an('array'); pm.expect(result.requestId).to.equal(pm.response.headers.get('X-Request-Id')); });",
+                  "pm.test(\"Error code is VALIDATION_ERROR\", function () { pm.expect(pm.response.json().error.code).to.equal('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Invalid\",\n  \"status\": \"done\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reject malformed JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Error response has the standard shape\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(false); pm.expect(result.error.message).to.be.a('string'); pm.expect(result.error.details).to.be.an('array'); pm.expect(result.requestId).to.equal(pm.response.headers.get('X-Request-Id')); });",
+                  "pm.test(\"Error code is MALFORMED_JSON\", function () { pm.expect(pm.response.json().error.code).to.equal('MALFORMED_JSON'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tasks",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reject invalid UUID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Error response has the standard shape\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(false); pm.expect(result.error.message).to.be.a('string'); pm.expect(result.error.details).to.be.an('array'); pm.expect(result.requestId).to.equal(pm.response.headers.get('X-Request-Id')); });",
+                  "pm.test(\"Error code is VALIDATION_ERROR\", function () { pm.expect(pm.response.json().error.code).to.equal('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/incorrect-id",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "incorrect-id"]
+            }
+          }
+        },
+        {
+          "name": "Return 404 for an unknown task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Error response has the standard shape\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(false); pm.expect(result.error.message).to.be.a('string'); pm.expect(result.error.details).to.be.an('array'); pm.expect(result.requestId).to.equal(pm.response.headers.get('X-Request-Id')); });",
+                  "pm.test(\"Error code is TASK_NOT_FOUND\", function () { pm.expect(pm.response.json().error.code).to.equal('TASK_NOT_FOUND'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/8d7cd52c-89ef-4537-acd5-dce01190ae24",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "8d7cd52c-89ef-4537-acd5-dce01190ae24"]
+            }
+          }
+        },
+        {
+          "name": "Reject an unsupported sort field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Error response has the standard shape\", function () { const result = pm.response.json(); pm.expect(result.success).to.equal(false); pm.expect(result.error.message).to.be.a('string'); pm.expect(result.error.details).to.be.an('array'); pm.expect(result.requestId).to.equal(pm.response.headers.get('X-Request-Id')); });",
+                  "pm.test(\"Error code is VALIDATION_ERROR\", function () { pm.expect(pm.response.json().error.code).to.equal('VALIDATION_ERROR'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks?sort=email",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "email"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Demo Cleanup",
+      "description": "Remove only records created by this collection.",
+      "item": [
+        {
+          "name": "Delete advanced demo task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response body is empty\", function () { pm.expect(pm.response.text()).to.equal(''); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tasks/{{taskId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete demo project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response body is empty\", function () { pm.expect(pm.response.text()).to.equal(''); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/projects/{{projectId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["projects", "{{projectId}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete demo employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.test(\"Response contains a request ID\", function () { pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[a-f0-9-]{36}$/i); });",
+                  "pm.test(\"Response body is empty\", function () { pm.expect(pm.response.text()).to.equal(''); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/employees/{{employeeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "{{employeeId}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

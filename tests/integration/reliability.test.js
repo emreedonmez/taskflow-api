@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { Writable } from 'node:stream';
 import { afterEach, describe, expect, it } from 'vitest';
 import { seedDemo } from '../../database/seeds/demo.js';
-import { migrate } from '../../src/config/database.js';
+import { migrate, openDatabase } from '../../src/config/database.js';
 import { createLogger } from '../../src/config/logger.js';
 import { createTask, fixture } from '../helpers/api.js';
 
@@ -58,6 +58,32 @@ describe('persistence and the HTTP boundary', () => {
     ).toBeGreaterThan(0);
     expect((await api.http.get('/reports/overdue').expect(200)).body.meta.total).toBeGreaterThan(0);
     expect((await api.http.get(`/tasks/${existing.id}`).expect(200)).body.data).toEqual(existing);
+  });
+
+  it('reports SQLITE_BUSY when another connection holds the write lock and allows a later retry', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'taskflow-lock-test-'));
+    const path = join(folder, 'locked.sqlite');
+    const fixtureApi = fixture({ path });
+    const lock = openDatabase(path);
+    try {
+      fixtureApi.db.exec('PRAGMA busy_timeout = 10');
+      lock.exec('BEGIN IMMEDIATE');
+      const failure = await fixtureApi.http
+        .post('/tasks')
+        .send({ title: 'Write with a lock' })
+        .expect(503);
+      expect(failure.body.error.code).toBe('DATABASE_BUSY');
+      expect(fixtureApi.db.prepare('SELECT count(*) AS n FROM tasks').get().n).toBe(0);
+      lock.exec('ROLLBACK');
+      const retry = await createTask(fixtureApi.http, { title: 'Write with a lock' });
+      expect(
+        fixtureApi.db.prepare('SELECT title FROM tasks WHERE id = ?').get(retry.id).title,
+      ).toBe(retry.title);
+    } finally {
+      lock.close();
+      fixtureApi.close();
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   it('shows database readiness and returns a sanitized 503 or 500 if the database becomes unavailable', async () => {

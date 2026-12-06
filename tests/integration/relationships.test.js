@@ -195,6 +195,12 @@ describe('employees, projects and task activity', () => {
     expect((await api.http.delete(`/projects/${project.id}`).expect(409)).body.error.code).toBe(
       'PROJECT_HAS_TASKS',
     );
+    expect(() => api.db.prepare('DELETE FROM employees WHERE id = ?').run(employee.id)).toThrow(
+      /FOREIGN KEY/i,
+    );
+    expect(() => api.db.prepare('DELETE FROM projects WHERE id = ?').run(project.id)).toThrow(
+      /FOREIGN KEY/i,
+    );
 
     await api.http.patch(`/tasks/${task.id}/assignee`).send({ assigneeId: null }).expect(200);
     await api.http.patch(`/tasks/${task.id}`).send({ projectId: null }).expect(200);
