@@ -1,0 +1,6 @@
+package-lock.json
+coverage/
+data/
+tmp/
+*.pdf
+*.png
