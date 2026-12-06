@@ -18,10 +18,10 @@ Node.js **24.19.0 veya daha yeni bir 24.x sürümü**, npm 11 veya üstü ve klo
 
 ### GitHub'dan indirme veya klonlama
 
-Kaynak kodunu indirmek için GitHub deposunda **Code → Download ZIP** seçeneğine tıklayın, arşivi açın ve çıkarılan klasörde bir terminal açın. Git ile klonlamak için **Code → HTTPS** altındaki adresi kopyalayın. Komuttaki `GITHUB_REPOSITORY_URL` bir yer tutucudur ve deponun HTTPS klonlama adresiyle değiştirilir.
+Kaynak kodunu indirmek için [GitHub deposunda](https://github.com/emreedonmez/taskflow-api) **Code → Download ZIP** seçeneğine tıklayın, arşivi açın ve çıkarılan klasörde bir terminal açın. Git ile klonlamak için aşağıdaki komutları çalıştırın.
 
 ```sh
-git clone "GITHUB_REPOSITORY_URL" taskflow-api
+git clone https://github.com/emreedonmez/taskflow-api.git
 cd taskflow-api
 ```
 

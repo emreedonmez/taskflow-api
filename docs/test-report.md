@@ -39,16 +39,16 @@ Chrome 158.0.8127.108 üzerinde Swagger UI 36 işlemi yükledi. **Try it out →
 
 ESLint ve Prettier kontrolleri geçti. `npm audit --audit-level=low` raporunda 0 bilinen npm bağımlılık açığı bildirildi. Bileşik filtreler, bağlı SQL parametreleri, sıralama alanı doğrulaması, yabancı anahtarlar, gövde sınırı, Helmet, standart hata yanıtı ve istek günlüğü denetlendi. Takip edilen dosyalar ve erişilebilir Git geçmişi tarandı. `node_modules`, `coverage`, `.env`, SQLite veritabanı, günlük dosyası veya tanınan kimlik bilgisi biçimi bulunmadı.
 
-`actionlint` 1.7.12, GitHub Actions iş akışını yerelde doğruladı. `checkout` ve `setup-node` için sabitlenmiş commit'ler, resmî GitHub depolarındaki bildirilen etiketlerle eşleşti.
+`actionlint` 1.7.12, GitHub Actions iş akışını yerelde doğruladı. `checkout` ve `setup-node` için sabitlenmiş commit'ler, resmî GitHub depolarındaki bildirilen etiketlerle eşleşti. [Uzak depo](https://github.com/emreedonmez/taskflow-api) denetim sırasında açıktı, dal içermiyordu ve GitHub Actions API'si sıfır çalıştırma bildiriyordu.
 
 ## Teslim belgeleri ve doğrulama sınırları
 
 Tanıtım PDF'si Poppler ile tek A4 sayfa olarak yeniden ölçüldü. PDF, kaynak Markdown ve resmî Postman kanıtları önceki teslimdeki Git içerikleriyle eşleşti. Türkçe ve İngilizce README dosyalarındaki 33 göreli bağlantı, takip edilen hedeflere göre kontrol edildi.
 
-| Alan                              | Durum                      | Kanıt veya engel                                                                     |
-| --------------------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
-| Yerel Windows çalıştırması        | VERIFIED                   | Temiz kurulum, gerçek HTTP çalıştırması ve 44 otomatik test                          |
-| Postman Desktop kanıtı            | VERIFIED                   | Beş zorunlu ve bir ek gerçek görüntü                                                 |
-| Docker çalıştırması               | IMPLEMENTED BUT UNVERIFIED | Docker çalışma zamanı bulunamadı. İmaj yapılandırması ve çalıştırma komutları depoda |
-| Uzak Windows ve Linux CI          | IMPLEMENTED BUT UNVERIFIED | Yerel `actionlint` kontrolü geçti. Uzak depo ve CI çalıştırma kaydı henüz yok        |
-| Açık GitHub URL'si ve Google Form | MANUAL ACTION REQUIRED     | [Teslim adımları](submission-checklist.md)                                           |
+| Alan                                         | Durum                      | Kanıt veya engel                                                                     |
+| -------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
+| Yerel Windows çalıştırması                   | VERIFIED                   | Temiz kurulum, gerçek HTTP çalıştırması ve 44 otomatik test                          |
+| Postman Desktop kanıtı                       | VERIFIED                   | Beş zorunlu ve bir ek gerçek görüntü                                                 |
+| Docker çalıştırması                          | IMPLEMENTED BUT UNVERIFIED | Docker çalışma zamanı bulunamadı. İmaj yapılandırması ve çalıştırma komutları depoda |
+| Uzak Windows ve Linux CI                     | IMPLEMENTED BUT UNVERIFIED | Yerel `actionlint` kontrolü geçti. İlk uzak CI çalıştırması bekleniyor               |
+| Açık GitHub deposuna gönderim ve Google Form | MANUAL ACTION REQUIRED     | [Teslim adımları](submission-checklist.md)                                           |

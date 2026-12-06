@@ -16,10 +16,10 @@ Install Node.js **24.19.0 or a later 24.x release** and npm 11 or later. `.nvmrc
 
 ### Download or clone from GitHub
 
-To download the source, open the GitHub repository, choose **Code → Download ZIP**, extract the archive, and open a terminal in the extracted folder. To clone with Git, copy the HTTPS URL under **Code → HTTPS** and use it in the command below. `GITHUB_REPOSITORY_URL` is a placeholder for the repository's HTTPS clone URL.
+To download the source, open the [GitHub repository](https://github.com/emreedonmez/taskflow-api), choose **Code → Download ZIP**, extract the archive, and open a terminal in the extracted folder. To clone with Git, run the following commands.
 
 ```sh
-git clone "GITHUB_REPOSITORY_URL" taskflow-api
+git clone https://github.com/emreedonmez/taskflow-api.git
 cd taskflow-api
 ```
 

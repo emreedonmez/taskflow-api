@@ -18,11 +18,11 @@
 
 ## GitHub ve form
 
-1. Göndermeden önce [Postman görüntülerini](screenshots/README.md), [test raporunu](test-report.md) ve `git status --short` çıktısını kontrol edin. Kaynak ağacında demo SQLite veritabanı, `.env`, kimlik bilgisi veya günlük bulunmamalıdır.
-2. GitHub hesabınızda teslim edeceğiniz **public** `taskflow-api` deposunu oluşturun ya da var olan yetkili depoyu seçin. Yeni boş depo açıyorsanız README veya başka bir başlangıç commit'i eklemeyin.
-3. GitHub'da **Code → HTTPS** altındaki klonlama adresini kopyalayın. [İngilizce README](../README.md) ve [Türkçe README](../README.tr.md) içindeki `git clone` komutlarında `GITHUB_REPOSITORY_URL` yerine bu adresi yazın. Her iki dosyadan geçici yer tutucu açıklamasını kaldırıp değişiklikleri commit edin.
-4. Boş depo için `git remote add origin "GITHUB_REPOSITORY_URL"` komutunda aynı adresi kullanın. Ardından `git push -u origin main` ile gönderin. Mevcut bir uzak depo veya korumalı dal varsa onun dal ve PR kurallarını izleyin.
-5. GitHub **Actions** sekmesinde Windows ve Linux işlerini inceleyin. Bağlantıyı oturum kapalı bir tarayıcıda açıp README, PDF ve beş zorunlu Postman kanıtının erişilebilirliğini kontrol edin.
-6. Kurumun paylaştığı Google Form'a tek bir açık GitHub depo URL'si gönderin. Formun teslim onayını saklayın.
+Denetim sırasında [açık GitHub deposu](https://github.com/emreedonmez/taskflow-api) erişilebilirdi ve dal içermiyordu. Yerel `origin` adresi ve iki README'deki klonlama komutları bu depoyu gösteriyor.
 
-Uzak depo, çalışmış CI kaydı ve Google Form onayı henüz yok. Docker çalışma zamanı bu makinede bulunmadığı için isteğe bağlı konteyner doğrulaması yapılamadı. Ölçülen sonuçlar [test raporundadır](test-report.md).
+1. [Postman görüntülerini](screenshots/README.md), [test raporunu](test-report.md) ve `git status --short` çıktısını kontrol edin.
+2. Depo kökünde `git push -u origin main` çalıştırın.
+3. GitHub **Actions** sekmesinde Windows ve Linux işlerini inceleyin. Bağlantıyı oturum kapalı bir tarayıcıda açıp iki README'yi, PDF'yi ve beş zorunlu Postman kanıtını kontrol edin.
+4. Kurumun paylaştığı Google Form'a tek bir açık GitHub depo URL'si gönderin. Formun teslim onayını saklayın.
+
+İlk gönderim, uzak CI sonucu ve form onayı bekleniyor. Bu makinede Docker çalışma zamanı bulunmadığı için isteğe bağlı konteyner doğrulaması yapılamadı. Ölçülen sonuçlar [test raporundadır](test-report.md).

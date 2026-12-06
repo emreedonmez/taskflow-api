@@ -26,7 +26,7 @@ Uygulama, otomatik test, gerçek HTTP çalıştırması ve teslim kanıtları a�
 |   7 | Beş gerçek Postman ekran görüntüsü          | [Görsel kanıtlar ve eşleştirme](screenshots/README.md)                                                                                                    |
 |   8 | Tam kaynak, `package.json` ve kilit dosyası | [Kaynak](../src/), [paket](../package.json), [kilit dosyası](../package-lock.json), `npm ci`                                                              |
 |   9 | Gereksinim, veri modeli ve API tasarımı     | [Geliştirme planı](development-plan.md), [veri modeli](data-model.md), [API tasarımı](api-design.md), [OpenAPI doğrulama](../scripts/validate-openapi.js) |
-|  10 | Açık depoya hazırlanmış çalışma             | [Teslim listesi](submission-checklist.md). GitHub'da yayımlama ve Google Form teslimi kullanıcı işlemi bekler                                             |
+|  10 | Açık depoya hazırlanmış çalışma             | [Teslim listesi](submission-checklist.md). Açık GitHub deposu erişilebilir. İlk Git gönderimi ve Google Form teslimi bekleniyor                           |
 
 ## Resmî isteğe bağlı maddeler
 
@@ -54,7 +54,7 @@ Uygulama, otomatik test, gerçek HTTP çalıştırması ve teslim kanıtları a�
 
 6 Aralık 2026'da temiz Windows klonunda kurulum, migration, seed, HTTP çalıştırması ve 44 otomatik test doğrulandı. OpenAPI'deki 36 işlemin örnek yanıtları gerçek isteklere karşı kontrol edildi. Postman CLI 40 istekte 171 doğrulamayı geçti. [Chrome Swagger görüntüsü](images/swagger-ui-chrome.png), tek sayfalık A4 PDF ve altı Postman görüntüsü değerlendirici bağlantılarından erişilebilir. [Test raporu](test-report.md) kapsamı ve gözlenen sonuçları gösterir.
 
-Açık GitHub depo URL'si ve Google Form teslimi kullanıcı işlemi bekler. Docker ve uzak GitHub Actions çalıştırmaları için doğrulama sonucu bulunmuyor.
+İlk Git gönderimi ve Google Form teslimi kullanıcı işlemi bekler. Docker ve uzak GitHub Actions çalıştırmaları için doğrulama sonucu bulunmuyor.
 
 ## Portföy kapsamı
 
