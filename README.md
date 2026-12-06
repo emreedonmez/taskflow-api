@@ -1,14 +1,29 @@
 # TaskFlow API
 
-[Türkçe](README.tr.md)
-
 TaskFlow is a REST API for a software team to track tasks, assign work to employees, and review project progress. Emre Dönmez developed it for the first backend project in the TNC Group – Software Persona Yazılım / Kariyer Merkezi voluntary internship, 20th cohort.
 
 The assignment covers task CRUD, Express routing, a request logger, documentation, and Postman evidence. Task filters, search, pagination, sorting, validation, and three basic reports fulfill the optional assignment requirements. Employee and project CRUD, activity history, workload and overdue reports, SQLite persistence, and automated checks extend that scope.
 
+## Review materials
+
+[Project introduction (PDF)](docs/Backend-Gelistirme-Proje-Envanteri.pdf) · [Türkçe README](README.tr.md) · [Postman screenshots](docs/screenshots/README.md)
+
+[OpenAPI documentation](docs/openapi.yaml) · [Test and verification report](docs/test-report.md) · [Requirements traceability](docs/requirements-traceability.md)
+
 ## Run TaskFlow
 
 Install Node.js **24.19.0 or a later 24.x release** and npm 11 or later. `.nvmrc` pins the tested runtime. Git is needed to clone the repository. Windows PowerShell users can run `npm.cmd` in place of `npm` if script execution policy blocks `npm.ps1`.
+
+### Download or clone from GitHub
+
+To download the source, open the GitHub repository, choose **Code → Download ZIP**, extract the archive, and open a terminal in the extracted folder. To clone with Git, copy the HTTPS URL under **Code → HTTPS** and use it in the command below. `GITHUB_REPOSITORY_URL` is a placeholder for the repository's HTTPS clone URL.
+
+```sh
+git clone "GITHUB_REPOSITORY_URL" taskflow-api
+cd taskflow-api
+```
+
+### Install and start
 
 Run from the repository root.
 
@@ -57,6 +72,12 @@ Invoke-RestMethod -Uri "$base/tasks/$($task.data.id)"
 | DELETE | `/tasks/{id}` | Delete a task and its activity, returns 204 |
 
 Also available are task search, tasks by assignee name, partial updates, status or assignee changes, and task activity. Employee and project endpoints include their task lists. Reports show completed, pending and overdue tasks, system totals, employee workload, and project progress. See the [API usage guide](docs/api-usage-guide.md) and [contract](docs/openapi.yaml) for the full route list and examples.
+
+### Swagger UI
+
+The screenshot shows the task operations in the running Swagger UI, captured in Chrome.
+
+<img src="docs/images/swagger-ui-chrome.png" alt="TaskFlow Swagger UI showing the task REST operations" width="920">
 
 ## Architecture and tools
 
@@ -110,4 +131,4 @@ To load the sample data into the running container, run `docker exec taskflow no
 
 Run TaskFlow locally or inside a trusted development environment. User identity and access control are outside this internship project. Authenticate and authorize access before exposing writable endpoints to an untrusted network. The single-process SQLite setup suits a small dataset and local demonstration. Keyword search scans title and description, and activity entries disappear with their parent task. See [security](docs/security.md) and the [data model](docs/data-model.md).
 
-Author **Emre Dönmez**. The [Turkish project introduction](docs/Backend-Gelistirme-Proje-Envanteri.pdf) and [submission checklist](docs/submission-checklist.md) accompany the code.
+See the [submission checklist](docs/submission-checklist.md) for publication and hand-in steps.

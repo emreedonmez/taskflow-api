@@ -1,14 +1,31 @@
 # TaskFlow API
 
-[English](README.md)
-
 TaskFlow, bir yazılım ekibinin işlerini görev ve proje bazında takip etmesini, çalışanlara görev atamasını ve ilerlemeyi raporlamasını sağlayan bir REST API'dir. Emre Dönmez tarafından TNC Group – Software Persona Yazılım / Kariyer Merkezi 20. Dönem, iki aylık gönüllü staj programının Backend Geliştirme Proje Envanteri kapsamındaki 1. proje olarak geliştirildi.
 
-Beş görev işlemi, Express yönlendirmesi, istek günlüğü, dokümantasyon ve Postman gösterimi zorunlu kapsamı oluşturur. Durum ve öncelik filtreleri, arama, atanan çalışana göre listeleme, sayfalama, sıralama, doğrulama ve temel raporlar isteğe bağlı ödev maddeleridir. Çalışan ve proje yönetimi, görev geçmişi, iş yükü ve vadesi geçmiş görev raporları, kalıcı SQLite depolama ve otomatik kontroller projeyi genişletir.
+Beş görev işlemi, Express yönlendirmesi, istek günlüğü, dokümantasyon ve Postman gösterimi zorunlu kapsamı oluşturur. Durum ve öncelik filtreleri, arama, atanan çalışana göre listeleme, sayfalama, sıralama, doğrulama ve temel raporlar isteğe bağlı ödev maddeleridir. Çalışan ve proje yönetimi, iş yükü ve vadesi geçmiş görev raporları, görev geçmişi, kalıcı SQLite depolama ve otomatik kontroller projeyi genişletir.
+
+## Değerlendirme bağlantıları
+
+[Proje tanıtımı (PDF)](docs/Backend-Gelistirme-Proje-Envanteri.pdf) · [Türkçe README](README.tr.md) · [Postman ekran görüntüleri](docs/screenshots/README.md)
+
+[OpenAPI dokümantasyonu](docs/openapi.yaml) · [Test ve doğrulama raporu](docs/test-report.md) · [Gereksinim izlenebilirliği](docs/requirements-traceability.md)
+
+[English README](README.md)
 
 ## Kurulum ve çalıştırma
 
 Node.js **24.19.0 veya daha yeni bir 24.x sürümü**, npm 11 veya üstü ve klonlama için Git gerekir. `.nvmrc`, test edilen Node.js sürümünü belirtir. Windows PowerShell, `npm.ps1` çalıştırmayı engellerse komutlarda `npm` yerine `npm.cmd` yazın.
+
+### GitHub'dan indirme veya klonlama
+
+Kaynak kodunu indirmek için GitHub deposunda **Code → Download ZIP** seçeneğine tıklayın, arşivi açın ve çıkarılan klasörde bir terminal açın. Git ile klonlamak için **Code → HTTPS** altındaki adresi kopyalayın. Komuttaki `GITHUB_REPOSITORY_URL` bir yer tutucudur ve deponun HTTPS klonlama adresiyle değiştirilir.
+
+```sh
+git clone "GITHUB_REPOSITORY_URL" taskflow-api
+cd taskflow-api
+```
+
+### Kurulum ve başlatma
 
 Deponun kökünde çalıştırın.
 
@@ -57,6 +74,12 @@ curl -fsS 'http://127.0.0.1:3000/tasks?status=pending&priority=high&page=1&limit
 | DELETE | `/tasks/{id}` | Görevi ve geçmişini siler, 204 döndürür     |
 
 Kısmi güncelleme, atama ve durum değiştirme, görev geçmişi, arama ve isme göre listeleme ayrıca sunulur. Çalışan ve proje kaynakları kendi görevlerini listeler. Raporlar tamamlanan, bekleyen ve vadesi geçen görevleri, sistem özetini, çalışan iş yükünü ve proje ilerlemesini gösterir. Tam liste ve örnekler [API kullanım kılavuzunda](docs/api-usage-guide.md) ve [OpenAPI sözleşmesinde](docs/openapi.yaml) bulunur.
+
+### Swagger UI
+
+Bu ekran görüntüsü, çalışan Swagger arayüzünde görev işlemleri açıkken Chrome'da alındı.
+
+<img src="docs/images/swagger-ui-chrome.png" alt="Görev uç noktalarını gösteren TaskFlow Swagger UI ekranı" width="920">
 
 ## Mimari ve teknoloji
 
@@ -110,4 +133,4 @@ Ayrı bir terminalde `docker exec taskflow node scripts/database.js seed` çalı
 
 TaskFlow yerel kullanım ve güvenilen geliştirme ortamları için tasarlandı. Kimlik doğrulama ve yetkilendirme proje kapsamı dışındadır. Yazma uçlarını güvenilmeyen ağlara açmadan önce erişim kontrolü eklenmelidir. SQLite ve arama sorguları yerel, küçük ölçekli kullanım hedefler. Görev silindiğinde bağlı aktivite kayıtları da silinir. Ayrıntılar [güvenlik](docs/security.md) ve [veri modeli](docs/data-model.md) belgelerindedir.
 
-Geliştirici **Emre Dönmez**. [Tanıtım PDF'si](docs/Backend-Gelistirme-Proje-Envanteri.pdf), [gereksinim izlenebilirliği](docs/requirements-traceability.md) ve [teslim listesi](docs/submission-checklist.md) değerlendirme için hazırlanmıştır.
+GitHub yayını ve form gönderimi adımları [teslim kontrol listesinde](docs/submission-checklist.md) yer alır.
