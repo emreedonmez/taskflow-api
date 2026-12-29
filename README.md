@@ -1,14 +1,18 @@
 # TaskFlow API
 
-TaskFlow is a REST API for a software team to track tasks, assign work to employees, and review project progress. Emre Dönmez developed it for the first backend project in the TNC Group – Software Persona Yazılım / Kariyer Merkezi voluntary internship, 20th cohort.
+A Node.js, Express and SQLite REST API for assigning tasks and tracking project progress. A task update and its activity history are written in one transaction.
 
-The assignment covers task CRUD, Express routing, a request logger, documentation, and Postman evidence. Task filters, search, pagination, sorting, validation, and three basic reports fulfill the optional assignment requirements. Employee and project CRUD, activity history, workload and overdue reports, SQLite persistence, and automated checks extend that scope.
+[OpenAPI contract](docs/openapi.yaml) · [Request examples](docs/api-usage-guide.md) · [Integration tests](tests/integration) · [Türkçe](README.tr.md)
 
-## Review materials
+## What happens when a project is archived?
 
-[Project introduction (PDF)](docs/Backend-Gelistirme-Proje-Envanteri.pdf) · [Türkçe README](README.tr.md) · [Postman screenshots](docs/screenshots/README.md)
+| Action                                                   | Expected response                              |
+| -------------------------------------------------------- | ---------------------------------------------- |
+| Add a task to an active project                          | `201 Created` with a location for the new task |
+| Archive the project, then edit the existing task’s title | `200 OK` with the original project link intact |
+| Assign new work to the archived project                  | `409 Conflict` with `ARCHIVED_PROJECT`         |
 
-[OpenAPI documentation](docs/openapi.yaml) · [Test and verification report](docs/test-report.md) · [Requirements traceability](docs/requirements-traceability.md)
+Compare the [service rule](src/services/tasks.js) with the [relationship test](tests/integration/relationships.test.js). This API runs locally. The separate [TaskFlow Workspace](https://github.com/emreedonmez/taskflow-workspace) demo stores its data in the browser.
 
 ## Run TaskFlow
 
@@ -132,3 +136,15 @@ To load the sample data into the running container, run `docker exec taskflow no
 Run TaskFlow locally or inside a trusted development environment. User identity and access control are outside this internship project. Authenticate and authorize access before exposing writable endpoints to an untrusted network. The single-process SQLite setup suits a small dataset and local demonstration. Keyword search scans title and description, and activity entries disappear with their parent task. See [security](docs/security.md) and the [data model](docs/data-model.md).
 
 See the [submission checklist](docs/submission-checklist.md) for publication and hand-in steps.
+
+## Internship context
+
+TaskFlow is a REST API for a software team to track tasks, assign work to employees, and review project progress. Emre Dönmez developed it for the first backend project in the TNC Group – Software Persona Yazılım / Kariyer Merkezi voluntary internship, 20th cohort.
+
+The assignment covers task CRUD, Express routing, a request logger, documentation, and Postman evidence. Task filters, search, pagination, sorting, validation, and three basic reports fulfill the optional assignment requirements. Employee and project CRUD, activity history, workload and overdue reports, SQLite persistence, and automated checks extend that scope.
+
+## Review materials
+
+[Project introduction (PDF)](docs/Backend-Gelistirme-Proje-Envanteri.pdf) · [Türkçe README](README.tr.md) · [Postman screenshots](docs/screenshots/README.md)
+
+[OpenAPI documentation](docs/openapi.yaml) · [Test and verification report](docs/test-report.md) · [Requirements traceability](docs/requirements-traceability.md)

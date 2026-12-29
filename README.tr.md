@@ -1,16 +1,18 @@
 # TaskFlow API
 
-TaskFlow, bir yazılım ekibinin işlerini görev ve proje bazında takip etmesini, çalışanlara görev atamasını ve ilerlemeyi raporlamasını sağlayan bir REST API'dir. Emre Dönmez tarafından TNC Group – Software Persona Yazılım / Kariyer Merkezi 20. Dönem, iki aylık gönüllü staj programının Backend Geliştirme Proje Envanteri kapsamındaki 1. proje olarak geliştirildi.
+Node.js, Express ve SQLite ile geliştirilen bu REST API görevleri, proje durumlarını ve çalışanların iş yükünü takip eder. Bir görevin durumu değiştiğinde hem görev hem de geçmiş kaydı aynı veritabanı işlemi içinde güncellenir.
 
-Beş görev işlemi, Express yönlendirmesi, istek günlüğü, dokümantasyon ve Postman gösterimi zorunlu kapsamı oluşturur. Durum ve öncelik filtreleri, arama, atanan çalışana göre listeleme, sayfalama, sıralama, doğrulama ve temel raporlar isteğe bağlı ödev maddeleridir. Çalışan ve proje yönetimi, iş yükü ve vadesi geçmiş görev raporları, görev geçmişi, kalıcı SQLite depolama ve otomatik kontroller projeyi genişletir.
+[OpenAPI sözleşmesi](docs/openapi.yaml) · [Kullanım örnekleri](docs/api-usage-guide.md) · [Otomatik testler](tests/integration) · [English](README.md)
 
-## Değerlendirme bağlantıları
+## Bir proje arşivlenirse ne olur?
 
-[Backend Geliştirme Proje Envanteri (PDF)](docs/Backend-Gelistirme-Proje-Envanteri.pdf) · [Türkçe README](README.tr.md) · [Postman ekran görüntüleri](docs/screenshots/README.md)
+| İşlem                                               | Beklenen sonuç                       |
+| --------------------------------------------------- | ------------------------------------ |
+| Etkin bir projeye görev ekle                        | `201 Created` ve yeni görevin adresi |
+| Projeyi arşivle ve önceki görevin başlığını düzenle | `200 OK` ve aynı proje bağlantısı    |
+| Arşivlenen projeye yeni görev ekle                  | `409 Conflict` ve `ARCHIVED_PROJECT` |
 
-[OpenAPI dokümantasyonu](docs/openapi.yaml) · [Test ve doğrulama raporu](docs/test-report.md) · [Gereksinim izlenebilirliği](docs/requirements-traceability.md)
-
-[English README](README.md)
+[İş kuralını](src/services/tasks.js) ve [ilişki testini](tests/integration/relationships.test.js) karşılaştır. Bu API yerelde çalışır. [TaskFlow Workspace](https://github.com/emreedonmez/taskflow-workspace) kendi verilerini tarayıcıda tutan bağımsız bir uygulamadır.
 
 ## Kurulum ve çalıştırma
 
@@ -134,3 +136,17 @@ Ayrı bir terminalde `docker exec taskflow node scripts/database.js seed` çalı
 TaskFlow yerel kullanım ve güvenilen geliştirme ortamları için tasarlandı. Kimlik doğrulama ve yetkilendirme proje kapsamı dışındadır. Yazma uçlarını güvenilmeyen ağlara açmadan önce erişim kontrolü eklenmelidir. SQLite ve arama sorguları yerel, küçük ölçekli kullanım hedefler. Görev silindiğinde bağlı aktivite kayıtları da silinir. Ayrıntılar [güvenlik](docs/security.md) ve [veri modeli](docs/data-model.md) belgelerindedir.
 
 GitHub yayını ve form gönderimi adımları [teslim kontrol listesinde](docs/submission-checklist.md) yer alır.
+
+## Staj kapsamı
+
+TaskFlow, bir yazılım ekibinin işlerini görev ve proje bazında takip etmesini, çalışanlara görev atamasını ve ilerlemeyi raporlamasını sağlayan bir REST API'dir. Emre Dönmez tarafından TNC Group – Software Persona Yazılım / Kariyer Merkezi 20. Dönem, iki aylık gönüllü staj programının Backend Geliştirme Proje Envanteri kapsamındaki 1. proje olarak geliştirildi.
+
+Beş görev işlemi, Express yönlendirmesi, istek günlüğü, dokümantasyon ve Postman gösterimi zorunlu kapsamı oluşturur. Durum ve öncelik filtreleri, arama, atanan çalışana göre listeleme, sayfalama, sıralama, doğrulama ve temel raporlar isteğe bağlı ödev maddeleridir. Çalışan ve proje yönetimi, iş yükü ve vadesi geçmiş görev raporları, görev geçmişi, kalıcı SQLite depolama ve otomatik kontroller projeyi genişletir.
+
+## Değerlendirme bağlantıları
+
+[Backend Geliştirme Proje Envanteri (PDF)](docs/Backend-Gelistirme-Proje-Envanteri.pdf) · [Türkçe README](README.tr.md) · [Postman ekran görüntüleri](docs/screenshots/README.md)
+
+[OpenAPI dokümantasyonu](docs/openapi.yaml) · [Test ve doğrulama raporu](docs/test-report.md) · [Gereksinim izlenebilirliği](docs/requirements-traceability.md)
+
+[English README](README.md)
