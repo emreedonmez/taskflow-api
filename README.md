@@ -8,6 +8,8 @@ A Node.js, Express and SQLite REST API for assigning tasks and tracking project 
 
 [OpenAPI contract](docs/openapi.yaml) · [Request examples](docs/api-usage-guide.md) · [Integration tests](tests/integration) · [Türkçe](README.tr.md)
 
+[Check invitation replacement with a teammate or an in-memory test](docs/teams.md#check-an-invitation-with-a-teammate)
+
 ## What happens when a project is archived?
 
 | Action                                                   | Expected response                              |

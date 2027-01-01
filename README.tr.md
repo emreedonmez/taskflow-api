@@ -8,6 +8,8 @@ Node.js, Express ve SQLite ile geliştirilen bu REST API görevleri, proje durum
 
 [OpenAPI sözleşmesi](docs/openapi.yaml) · [Kullanım örnekleri](docs/api-usage-guide.md) · [Otomatik testler](tests/integration) · [English](README.md)
 
+[Davet yenilemeyi bir arkadaşınla veya bellekte çalışan testle doğrula](docs/teams.md#check-an-invitation-with-a-teammate)
+
 ## Bir proje arşivlenirse ne olur?
 
 | İşlem                                               | Beklenen sonuç                       |
