@@ -1,5 +1,9 @@
 # TaskFlow API
 
+[Open TaskFlow Teams](https://taskflow-teams.e-emreedonmez.workers.dev/?lang=en) · [Team API contract](docs/teams.md)
+
+Try the shared board with two browsers. Create a board, save your personal key, then invite an editor from Team. Move a card in the second browser and refresh the first one. The board expires after seven days. Use fictional data only. The separate Worker reuses the task service and SQLite repositories below.
+
 A Node.js, Express and SQLite REST API for assigning tasks and tracking project progress. A task update and its activity history are written in one transaction.
 
 [OpenAPI contract](docs/openapi.yaml) · [Request examples](docs/api-usage-guide.md) · [Integration tests](tests/integration) · [Türkçe](README.tr.md)

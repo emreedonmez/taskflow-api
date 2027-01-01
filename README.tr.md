@@ -1,5 +1,9 @@
 # TaskFlow API
 
+[TaskFlow Teams’i aç](https://taskflow-teams.e-emreedonmez.workers.dev/) · [Ekip API sözleşmesi](docs/teams.md)
+
+İki tarayıcıda denemek için bir pano oluştur. Kişisel anahtarını sakla. Ekip menüsünden düzenleyici daveti oluşturup ikinci tarayıcıda katıl. Bir kartı taşı ve ilk tarayıcıda yenile. Deneme panosu yedi gün sonra silinir. Yalnızca örnek veri kullan. Ekip sürümü aşağıdaki görev servisini ve SQLite veri katmanını kullanır.
+
 Node.js, Express ve SQLite ile geliştirilen bu REST API görevleri, proje durumlarını ve çalışanların iş yükünü takip eder. Bir görevin durumu değiştiğinde hem görev hem de geçmiş kaydı aynı veritabanı işlemi içinde güncellenir.
 
 [OpenAPI sözleşmesi](docs/openapi.yaml) · [Kullanım örnekleri](docs/api-usage-guide.md) · [Otomatik testler](tests/integration) · [English](README.md)

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { transaction } from '../config/database.js';
+import { transaction } from '../config/transaction.js';
 import { ApiError, requireResource } from '../utils/api-error.js';
 
 const defaults = {

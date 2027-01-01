@@ -1,3 +1,5 @@
+import { transaction } from './transaction.js';
+export { transaction };
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -19,18 +21,6 @@ export function openDatabase(path) {
     return db;
   } catch (error) {
     db.close();
-    throw error;
-  }
-}
-
-export function transaction(db, operation, { readOnly = false } = {}) {
-  db.exec(readOnly ? 'BEGIN' : 'BEGIN IMMEDIATE');
-  try {
-    const result = operation();
-    db.exec('COMMIT');
-    return result;
-  } catch (error) {
-    if (db.isTransaction) db.exec('ROLLBACK');
     throw error;
   }
 }

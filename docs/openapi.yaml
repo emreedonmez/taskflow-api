@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: Task, project and employee management for a software team. The API is intended for
     local or trusted development environments. Free-text fields require well-formed Unicode
-    without null characters.
+    without null characters. The separate team deployment uses the versioned contract in docs/teams.md.
 servers:
   - url: /
     description: This TaskFlow server

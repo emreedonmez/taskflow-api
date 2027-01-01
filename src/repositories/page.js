@@ -1,4 +1,4 @@
-import { transaction } from '../config/database.js';
+import { transaction } from '../config/transaction.js';
 
 export function readPage(
   db,
