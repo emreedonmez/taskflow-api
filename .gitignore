@@ -12,6 +12,7 @@ coverage/
 *.sqlite3-*
 *.log
 /tmp/
+.wrangler/
 *.tmp
 .DS_Store
 Thumbs.db

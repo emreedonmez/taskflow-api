@@ -9,7 +9,7 @@ const assignment = {
   assigneeId: id.nullable().optional(),
   assignee: assigneeName.optional(),
 };
-const taskFields = z.strictObject({
+export const taskFields = z.strictObject({
   title: requiredText(160),
   description: description.optional(),
   status: taskStatus.optional(),
