@@ -70,6 +70,20 @@ it('rolls back both the task and field history on activity failure', () => {
   expect(send('board').board.tasks).toEqual([]);
   expect(db.prepare('SELECT COUNT(*) n FROM task_activity').get().n).toBe(0);
 });
+it('replacing an editor invitation with a viewer invitation invalidates the old key', () => {
+  const old = send('invite', { role: 'editor' }).invite;
+  const current = send('invite', { role: 'viewer' }).invite;
+  expect(() => send('join', { key: old, name: 'Lee' })).toThrow(
+    expect.objectContaining({ status: 401, code: 'expired' }),
+  );
+  const guest = send('join', { key: current, name: 'Lee' });
+  expect(guest.board.me.role).toBe('viewer');
+  expect(guest.board.revision).toBe(2);
+  expect(() => send('add', { task: { title: 'Draft' }, revision: 2 }, guest.auth)).toThrow(
+    expect.objectContaining({ status: 403, code: 'denied' }),
+  );
+  expect(send('board').board.tasks).toEqual([]);
+});
 it('uses single-use invitations, checks viewer permissions and revokes access', () => {
   const key = send('invite', { role: 'viewer' }).invite;
   const viewer = send('join', { key, name: 'Guest' });
